@@ -1,0 +1,8 @@
+<ul class="flex flex-col" [class]="compact() ? 'gap-1.5 text-sm' : 'gap-5 text-base'">
+  @for (benefit of benefits; track benefit) {
+    <li class="flex items-start gap-3 leading-[1.45]">
+      <app-icon name="check" class="size-5 flex-none" />
+      <span>{{ benefit }}</span>
+    </li>
+  }
+</ul>

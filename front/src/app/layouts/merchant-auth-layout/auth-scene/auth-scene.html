@@ -1,0 +1,18 @@
+<!-- Una ilustración por formato (guía de diseño): móvil < 768, tableta 768–1199, escritorio ≥ 1200. -->
+<picture>
+  <source media="(min-width: 1200px)" srcset="illustrations/auth-scene-desktop.svg" />
+  <source media="(min-width: 768px)" srcset="illustrations/auth-scene-tablet.svg" />
+  <img
+    class="size-full object-cover object-bottom"
+    src="illustrations/auth-scene-mobile.svg"
+    alt=""
+    width="390"
+    height="844"
+  />
+</picture>
+
+<!-- El sol va aparte de la ilustración: así siempre queda arriba a la derecha y no se recorta
+     cuando el fondo se escala para cubrir pantallas anchas. Posición y tamaño: los del mockup. -->
+<app-sun
+  class="top-[60px] right-10 size-[60px] text-sea/55 md:max-[1199px]:top-28 md:max-[1199px]:right-24 md:max-[1199px]:size-[76px] min-[1200px]:top-[108px] min-[1200px]:right-32 min-[1200px]:size-[84px]"
+/>

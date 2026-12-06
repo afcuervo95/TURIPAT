@@ -1,0 +1,106 @@
+<button
+  type="button"
+  [attr.aria-pressed]="selected()"
+  (click)="choose.emit()"
+  [disabled]="disabled()"
+  class="lift block h-full w-full rounded-card border-2 bg-surface p-3.5 text-left transition disabled:opacity-60"
+  [class.border-brand]="selected()"
+  [class.border-line]="!selected()"
+>
+  <span aria-hidden="true" class="block h-14 overflow-hidden rounded-field bg-sea">
+    @if (option().key === 'A') {
+      <svg
+        class="h-full w-full"
+        viewBox="0 0 340 49"
+        preserveAspectRatio="xMidYMid meet"
+        fill="none"
+      >
+        <circle cx="308" cy="12" r="9" fill="#ff9e14" />
+        <g stroke="#c9efeb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 43h53M27 42V20l21-12 21 12v22M24 20h47M43 24v18" />
+          <path d="M45 42V30a5 5 0 0 1 10 0v12" fill="#ed791e" stroke="#ffb448" />
+          <path d="M214 43h89M222 42V22h68v20m-73-20h78l-36-16-37 16Z" />
+          <path d="M229 27h54v12h-54zM233 29h10v8h-10m29-8h10v8h-10" />
+          <path d="M251 42V31a4 4 0 0 1 8 0v11" fill="#ed791e" stroke="#ffb448" />
+          <path d="M0 46h340" stroke-dasharray="3 5" />
+        </g>
+      </svg>
+    } @else {
+      <svg
+        class="h-full w-full"
+        viewBox="0 0 340 49"
+        preserveAspectRatio="xMidYMid meet"
+        fill="none"
+      >
+        <circle cx="308" cy="12" r="9" fill="#ff9e14" />
+        <g stroke="#c9efeb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M25 29h36v14H25zM31 25h23v4H31zm5 4v14m14-14v14" />
+          <path d="M33 25c-3-3-2-5 0-7m8 7c-3-3-2-5 0-7m8 7c-3-3-2-5 0-7" />
+          <path
+            d="M114 42c0-10 3-17 8-24l8-10 8 10c5 7 8 14 8 24h-32Z"
+            fill="#ed791e"
+            stroke="#ffb448"
+          />
+          <path d="M114 34h32M129 8v34" />
+          <path d="M196 24h45v17h-45zM201 19h35v5h-35zm-5 22h45" />
+        </g>
+      </svg>
+    }
+  </span>
+
+  <span class="mt-3 flex min-h-7 items-center justify-between gap-2">
+    <span
+      class="text-[11px] font-bold uppercase tracking-[.08em]"
+      [class.text-brand-deep]="selected()"
+      [class.text-ink-soft]="!selected()"
+    >
+      Opción {{ option().key }}
+    </span>
+    @if (selected()) {
+      <span
+        aria-hidden="true"
+        class="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-sm text-white"
+        >✓</span
+      >
+    }
+  </span>
+  <span class="block text-xl font-bold leading-tight text-ink">{{ option().label }}</span>
+
+  <span class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] text-ink-soft">
+    <span
+      ><strong class="text-ink">{{ duration() }}</strong></span
+    >
+    <span
+      ><strong class="text-ink">{{ stops().length }}</strong>
+      {{ stops().length === 1 ? 'parada' : 'paradas' }}</span
+    >
+    <span
+      ><strong class="text-ink">{{ distance() }}</strong></span
+    >
+  </span>
+
+  <span class="my-3 flex items-center gap-1.5" aria-hidden="true">
+    @for (stop of stops(); track stop.placeId) {
+      @if (!$first) {
+        <span class="h-px min-w-2 flex-1 bg-line"></span>
+      }
+      <span
+        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+        [class.bg-brand]="true"
+        >{{ $index + 1 }}</span
+      >
+    }
+  </span>
+
+  <span class="block text-[13px] leading-relaxed text-ink-soft">{{ option().summary }}</span>
+  <span class="mt-3 flex flex-wrap gap-1.5">
+    @if (option().quietPlacesCount > 0) {
+      <span class="rounded-full bg-sea-soft px-2 py-1 text-[11px] font-semibold text-sea">
+        {{ quietLabel() }}
+      </span>
+    }
+    <span class="rounded-full bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand-deep">
+      Abiertos en tu horario
+    </span>
+  </span>
+</button>

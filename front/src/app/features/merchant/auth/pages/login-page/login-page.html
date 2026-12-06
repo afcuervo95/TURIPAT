@@ -1,0 +1,55 @@
+<app-auth-card>
+  <div>
+    <h1 class="text-[26px] leading-[normal] font-bold md:text-3xl">Bienvenido de nuevo</h1>
+    <p class="mt-1 text-sm leading-[1.45] text-ink-soft md:text-[15px]">
+      Entra al panel de tu negocio.
+    </p>
+  </div>
+
+  <form [formRoot]="form" class="flex flex-col gap-4.5">
+    <app-labeled-field label="Correo" fieldId="login-email" [error]="emailError()">
+      <input
+        id="login-email"
+        type="email"
+        inputmode="email"
+        autocomplete="username"
+        appTextInput
+        [formField]="form.email"
+        [attr.aria-invalid]="emailError() ? true : null"
+        [attr.aria-describedby]="emailError() ? 'login-email-error' : null"
+      />
+    </app-labeled-field>
+
+    <app-labeled-field label="Contraseña" fieldId="login-password" [error]="passwordError()">
+      <input
+        id="login-password"
+        type="password"
+        autocomplete="current-password"
+        appTextInput
+        [formField]="form.password"
+        [attr.aria-invalid]="passwordError() ? true : null"
+        [attr.aria-describedby]="passwordError() ? 'login-password-error' : null"
+      />
+    </app-labeled-field>
+
+    @if (notice(); as current) {
+      <app-notice [kind]="current.kind">{{ current.text }}</app-notice>
+    }
+
+    <button type="submit" appActionButton [disabled]="form().submitting()">
+      {{ form().submitting() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+  </form>
+
+  <p
+    class="flex items-start gap-2 rounded-xl bg-canvas px-3 py-2.5 text-[13px] leading-[1.45] text-ink-soft"
+  >
+    <app-icon name="lock" class="mt-px size-4.5 shrink-0" />
+    <span>Por seguridad, la sesión se cierra sola tras 24 h sin actividad.</span>
+  </p>
+
+  <p class="text-center text-sm leading-[normal]">
+    ¿Tu negocio aún no está?
+    <a routerLink="/merchant/register" class="font-bold text-info underline">Regístralo gratis</a>
+  </p>
+</app-auth-card>

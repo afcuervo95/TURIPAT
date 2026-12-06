@@ -1,0 +1,61 @@
+<app-tourist-auth-shell
+  title="Crea tu cuenta"
+  description="Con ella guardas tus rutas en la nube, obtienes cupones y calificas lugares. Para explorar no la necesitas."
+>
+  <form [formRoot]="form" class="flex flex-col gap-4">
+    <app-labeled-field label="Nombre" fieldId="signup-name" [error]="nameError()">
+      <input
+        id="signup-name"
+        type="text"
+        autocomplete="name"
+        appTextInput
+        [formField]="form.name"
+        [attr.aria-invalid]="nameError() ? true : null"
+        [attr.aria-describedby]="nameError() ? 'signup-name-error' : null"
+      />
+    </app-labeled-field>
+
+    <app-labeled-field label="Correo" fieldId="signup-email" [error]="emailError()">
+      <input
+        id="signup-email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        appTextInput
+        [formField]="form.email"
+        [attr.aria-invalid]="emailError() ? true : null"
+        [attr.aria-describedby]="emailError() ? 'signup-email-error' : null"
+      />
+    </app-labeled-field>
+
+    <app-labeled-field
+      label="Contraseña"
+      fieldId="signup-password"
+      hint="Mínimo 8 caracteres."
+      [error]="passwordError()"
+    >
+      <input
+        id="signup-password"
+        type="password"
+        autocomplete="new-password"
+        appTextInput
+        [formField]="form.password"
+        [attr.aria-invalid]="passwordError() ? true : null"
+        [attr.aria-describedby]="passwordError() ? 'signup-password-error' : 'signup-password-hint'"
+      />
+    </app-labeled-field>
+
+    @if (notice(); as current) {
+      <app-notice [kind]="current.kind">{{ current.text }}</app-notice>
+    }
+
+    <button type="submit" appActionButton [disabled]="form().submitting()">
+      {{ form().submitting() ? 'Creando tu cuenta…' : 'Crear cuenta y guardar' }}
+    </button>
+  </form>
+
+  <p class="text-center text-sm leading-[normal]">
+    ¿Ya tienes cuenta?
+    <a routerLink="/sign-in" class="font-bold text-info underline">Inicia sesión</a>
+  </p>
+</app-tourist-auth-shell>

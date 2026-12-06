@@ -1,0 +1,48 @@
+<div
+  class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-brand-bright"
+  aria-hidden="true"
+>
+  <svg class="h-10 w-10" viewBox="0 0 48 48" fill="none">
+    <path
+      d="M24 5c-9 0-16 7-16 16 0 12 16 27 16 27s16-15 16-27C40 12 33 5 24 5Z"
+      fill="currentColor"
+    />
+    <circle cx="24" cy="21" r="7" fill="white" />
+    <circle cx="24" cy="21" r="4" fill="currentColor" />
+  </svg>
+</div>
+
+<h2 [id]="titleId()" class="mb-3 text-[22px] font-bold leading-tight text-ink">
+  ¿Usamos tu ubicación?
+</h2>
+<p class="mb-3 text-[15px] leading-relaxed text-ink-soft">
+  La usamos para ordenar los lugares por cercanía y para confirmar tu check-in cuando estés a menos
+  de 50 m del local. No la guardamos con tu nombre.
+</p>
+
+<ul class="mb-5 space-y-1.5 text-sm text-ink">
+  <li class="flex gap-2.5">
+    <span class="font-semibold text-success" aria-hidden="true">✓</span>
+    <span>Puedes seguir usando la app sin permitirla.</span>
+  </li>
+  <li class="flex gap-2.5">
+    <span class="font-semibold text-success" aria-hidden="true">✓</span>
+    <span>Puedes cambiarlo cuando quieras en los ajustes del navegador.</span>
+  </li>
+</ul>
+
+<button appButton type="button" (click)="allow.emit()">Permitir ubicación</button>
+<button appButton type="button" variant="ghost" class="mt-2" (click)="dismiss.emit()">
+  Ahora no
+</button>
+
+<p class="mt-3 text-center text-xs leading-snug text-ink-soft">
+  Conoce cómo tratamos tus datos según la
+  <a
+    href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="font-medium text-info underline"
+    >Ley 1581 de 2012<span class="sr-only"> (se abre en otra pestaña)</span></a
+  >
+</p>

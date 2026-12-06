@@ -1,0 +1,12 @@
+<div class="fabric flex h-dvh flex-col pb-[calc(68px+env(safe-area-inset-bottom))]">
+  <!-- Franja decorativa de 3 px (Mockup 01 · 1b) -->
+  <div class="ala-strip" aria-hidden="true"></div>
+
+  <!-- Contenido del módulo a ancho y alto completos (el mapa de T05 llena la pantalla). -->
+  <main class="flex min-h-0 flex-1 flex-col">
+    <router-outlet />
+  </main>
+
+  <!-- Navegación inferior del turista (TP-67 · TouristBottomNav, posición fija). -->
+  <app-tourist-bottom-nav [items]="items" />
+</div>

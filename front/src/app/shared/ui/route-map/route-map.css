@@ -1,0 +1,116 @@
+/* Estilos del mapa Leaflet. Sin encapsulación de vista: Leaflet crea su
+   propio DOM dentro del contenedor. Clases con prefijo tpt-map- para no
+   colisionar con otros estilos. */
+
+.tpt-map {
+  position: relative;
+  /* z-index: 0 crea un contexto de apilamiento que encierra a Leaflet
+     (sus capas internas usan z-index 400-1000); sin esto, taparían la
+     hoja de reemplazo, el botón Volver y otros elementos de la página. */
+  z-index: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  background-color: #ece6dd;
+}
+
+/* Pin numerado de parada (Mockup 08) */
+.tpt-map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background-image: linear-gradient(135deg, #c2410c, #b5245a);
+  box-shadow: 0 2px 6px rgb(25 19 10 / 0.3);
+}
+
+/* Lugar tranquilo: pin turquesa */
+.tpt-map-pin--quiet {
+  background-image: none;
+  background-color: #0f6e6e;
+}
+
+/* Flechas de sentido sobre la ruta: turquesa de marca (#0F6E6E) con sombra
+   para que se lean sobre la línea naranja y las líneas punteadas. */
+.tpt-map-arrow {
+  background: none;
+  border: 0;
+}
+
+.tpt-map-arrow svg {
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 1px 2px rgb(25 19 10 / 0.5));
+}
+
+.tpt-map-arrow path {
+  fill: none;
+  stroke: #0f6e6e;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tpt-map-pin span {
+  font-family: 'Public Sans', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+/* Aviso de sin conexión: el mapa se atenúa (el pill lo muestra la página) */
+.tpt-map-offline {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(236 230 221 / 0.72);
+  pointer-events: none;
+}
+
+/* Selector de estilo del mapa (claro / calles) */
+.tpt-map-style {
+  position: absolute;
+  left: 12px;
+  /* En móvil la hoja del itinerario cubre los últimos 22 px del mapa */
+  bottom: 32px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e4ded5;
+  border-radius: 999px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgb(25 19 10 / 0.15);
+}
+
+@media (min-width: 768px) {
+  .tpt-map-style {
+    bottom: 12px;
+  }
+}
+
+.tpt-map-style button {
+  margin: 0;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: 'Public Sans', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5b5348;
+  cursor: pointer;
+}
+
+.tpt-map-style button.tpt-map-style-on {
+  background-image: linear-gradient(135deg, #c2410c, #b5245a);
+  color: #ffffff;
+}
+
+/* El botón «Volver» de la página ocupa la esquina superior izquierda
+   (Mockup 08); el zoom de Leaflet baja para no taparlo. */
+.tpt-map .leaflet-top.leaflet-left .leaflet-control-zoom {
+  margin-top: 76px;
+}

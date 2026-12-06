@@ -1,0 +1,45 @@
+<div class="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-5 pb-4 pt-6 md:px-10">
+  <header class="flex flex-col gap-1 pb-3.5 md:pb-6">
+    <h1 class="text-[28px] font-bold">Mis itinerarios</h1>
+    <p class="text-sm text-ink-soft">{{ accountLine() }}</p>
+  </header>
+
+  @if (status() === 'loading') {
+    <p class="text-center text-sm text-ink-soft">Cargando tus rutas…</p>
+  } @else if (loadError()) {
+    <div class="flex flex-col items-center gap-3 py-8">
+      <p class="text-center text-sm text-ink-soft">{{ loadError() }}</p>
+      <button
+        type="button"
+        class="gradient-action h-11 rounded-btn px-5 text-sm font-semibold text-white"
+        (click)="retry()"
+      >
+        Intentar de nuevo
+      </button>
+    </div>
+  } @else {
+    @if (deleteError()) {
+      <p class="mb-2 rounded-xl bg-[#fff3d1] p-3 text-[13px] text-[#5c3d00]">{{ deleteError() }}</p>
+    }
+
+    <div
+      class="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto pb-2 md:grid-cols-2 md:gap-6 xl:grid-cols-3"
+    >
+      @for (itinerary of itineraries(); track itinerary.id) {
+        <app-itinerary-card
+          [itinerary]="itinerary"
+          (remove)="remove(itinerary.id)"
+          (open)="open(itinerary.id)"
+        />
+      } @empty {
+        <p class="text-center text-sm text-ink-soft md:col-span-2 xl:col-span-3">
+          Aún no tienes rutas guardadas. Cuando armes una en «Ruta» aparecerá aquí.
+        </p>
+      }
+
+      <p class="text-center text-[13px] leading-[1.45] text-ink-soft md:col-span-2 xl:col-span-3">
+        Al cargar una ruta se muestran sus paradas, su orden, tu horario y tus intereses.
+      </p>
+    </div>
+  }
+</div>

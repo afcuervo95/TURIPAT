@@ -1,0 +1,13 @@
+<h2 class="text-xl leading-[normal] font-bold">Cómo usarlo</h2>
+<ol class="m-0 flex list-none flex-col gap-4 p-0">
+  @for (step of steps; track step; let n = $index) {
+    <li class="flex items-start gap-3.5 text-[15px] leading-[1.45]">
+      <span
+        class="flex size-7.5 flex-none items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand-deep"
+        aria-hidden="true"
+        >{{ n + 1 }}</span
+      >
+      <span>{{ step }}</span>
+    </li>
+  }
+</ol>

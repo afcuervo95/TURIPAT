@@ -1,0 +1,25 @@
+<button
+  type="button"
+  [attr.aria-pressed]="selected()"
+  (click)="toggle()"
+  class="inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm transition"
+  [class]="
+    selected()
+      ? 'border-brand bg-brand-soft font-semibold text-brand-deep'
+      : 'border-field bg-surface text-ink hover:bg-canvas'
+  "
+>
+  @if (selected()) {
+    <svg
+      aria-hidden="true"
+      class="h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5 9-10" />
+    </svg>
+  }
+  <ng-content />
+</button>

@@ -1,0 +1,40 @@
+<div class="flex flex-wrap justify-between gap-x-2 gap-y-0.5">
+  <h2 class="font-sans text-base font-bold">Visitas por día</h2>
+  <p class="text-[13px] text-ink-soft">Datos anónimos y agregados</p>
+</div>
+
+<div role="img" [attr.aria-label]="description()" class="pt-2">
+  <div class="relative ml-8 h-45">
+    @for (line of gridlines(); track line.label) {
+      <div class="absolute inset-x-0 border-t border-line" [style.bottom.%]="line.bottom">
+        <span
+          class="absolute bottom-0 -left-8 w-6 translate-y-1/2 text-right text-xs leading-none text-ink-soft tabular-nums"
+        >
+          {{ line.label }}
+        </span>
+      </div>
+    }
+
+    <div class="absolute inset-0 flex items-end">
+      @for (bar of bars(); track $index) {
+        <div class="flex h-full flex-1 items-end justify-center">
+          <div
+            class="w-[55%] max-w-10 rounded-[5px]"
+            [class]="bar.highlighted ? 'bg-linear-to-b from-accent to-brand' : 'bg-[#E8C3B0]'"
+            [style.height.%]="bar.height"
+          ></div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="mt-2 ml-8 flex">
+    @for (bar of bars(); track $index) {
+      <span class="flex-1 text-center text-xs text-ink-soft">{{ bar.label }}</span>
+    }
+  </div>
+</div>
+
+@if (isEmpty()) {
+  <p class="text-[13px] text-ink-soft">Aún no hay visitas en los últimos 7 días.</p>
+}

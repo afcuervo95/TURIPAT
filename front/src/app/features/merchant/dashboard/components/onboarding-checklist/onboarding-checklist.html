@@ -1,0 +1,33 @@
+<h2 class="mb-1.5 font-sans text-base font-bold">Primeros pasos</h2>
+
+<div
+  class="mb-2 h-1.5 rounded-[3px] bg-[#EFEAE2]"
+  role="progressbar"
+  aria-label="Avance de primeros pasos"
+  aria-valuemin="0"
+  [attr.aria-valuemax]="onboarding().total"
+  [attr.aria-valuenow]="onboarding().completed"
+  [attr.aria-valuetext]="onboarding().completed + ' de ' + onboarding().total + ' pasos completos'"
+>
+  <div class="gradient-action h-1.5 rounded-[3px]" [style.width.%]="percent()"></div>
+</div>
+
+<ul class="flex flex-col">
+  @for (step of onboarding().steps; track step.id) {
+    <li class="flex min-h-11 items-center gap-3 text-[15px]">
+      <span
+        class="flex size-6 flex-none items-center justify-center rounded-full border-2 text-white"
+        [class]="step.done ? 'border-success bg-success' : 'border-field'"
+        aria-hidden="true"
+      >
+        @if (step.done) {
+          <app-icon name="check" class="size-3.5" />
+        }
+      </span>
+      <span>
+        {{ step.label }}
+        <span class="sr-only">{{ step.done ? ' (completado)' : ' (pendiente)' }}</span>
+      </span>
+    </li>
+  }
+</ul>

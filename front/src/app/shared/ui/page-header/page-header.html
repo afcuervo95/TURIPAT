@@ -1,0 +1,42 @@
+<header class="flex items-start gap-3">
+  @if (showBack()) {
+    @if (backLink(); as link) {
+      <a
+        [routerLink]="link"
+        [attr.aria-label]="backLabel()"
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:bg-canvas"
+      >
+        <ng-container *ngTemplateOutlet="arrow" />
+      </a>
+    } @else {
+      <button
+        type="button"
+        [attr.aria-label]="backLabel()"
+        (click)="back.emit()"
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:bg-canvas"
+      >
+        <ng-container *ngTemplateOutlet="arrow" />
+      </button>
+    }
+  }
+
+  <div class="min-w-0 pt-1.5">
+    <h1 class="text-[22px] font-bold leading-tight text-ink lg:text-3xl">{{ heading() }}</h1>
+    @if (subtitle()) {
+      <p class="mt-0.5 text-xs text-ink-soft lg:text-sm">{{ subtitle() }}</p>
+    }
+  </div>
+</header>
+
+<ng-template #arrow>
+  <svg
+    aria-hidden="true"
+    class="h-5 w-5"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+  >
+    <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+  </svg>
+</ng-template>

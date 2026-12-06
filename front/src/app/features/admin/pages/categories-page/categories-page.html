@@ -1,0 +1,264 @@
+<!-- Hero (Mockup 41) -->
+<section
+  class="gradient-sea relative flex h-[160px] items-start overflow-hidden rounded-[20px] p-[18px] text-white md:h-[150px] md:p-6 md:px-7"
+>
+  <div class="max-w-[200px] md:max-w-[460px]">
+    <p class="text-xs font-bold uppercase tracking-[0.08em] opacity-90">Rol administrador</p>
+    <h1 class="mt-1.5 text-2xl md:text-[32px]">Catálogo de categorías</h1>
+    <p class="mt-1 text-[15px] leading-[1.45] opacity-[0.92]">
+      <span class="md:hidden">Crea, edita o desactiva las categorías.</span>
+      <span class="hidden md:inline"
+        >Solo tú creas, editas o desactivas categorías. Los comercios eligen las suyas desde esta
+        lista.</span
+      >
+    </p>
+  </div>
+  <div class="pointer-events-none absolute right-2 bottom-0 hidden h-[130px] w-[180px] md:block">
+    <app-illustration kind="temple" />
+  </div>
+</section>
+
+@if (error(); as message) {
+  <app-notice kind="error">{{ message }}</app-notice>
+} @else if (notice(); as message) {
+  <app-notice>{{ message }}</app-notice>
+}
+
+<div class="grid grid-cols-1 gap-4 md:grid-cols-[1fr_340px] md:gap-5">
+  <!-- Listado de categorías -->
+  <section class="rounded-card border border-line bg-surface p-4 md:p-5">
+    @if (status() === 'loading') {
+      <p class="py-6 text-center text-sm text-ink-soft" role="status">Cargando categorías…</p>
+    } @else if (status() === 'error') {
+      <div class="flex flex-col items-center gap-3 py-6">
+        <app-notice kind="error">No pudimos cargar las categorías.</app-notice>
+        <button
+          type="button"
+          class="gradient-action h-11 rounded-btn px-5 text-sm font-semibold text-white"
+          (click)="load()"
+        >
+          Intentar de nuevo
+        </button>
+      </div>
+    } @else if (categories().length === 0) {
+      <p class="py-6 text-center text-sm text-ink-soft">
+        Todavía no hay categorías. Crea la primera con el formulario.
+      </p>
+    }
+    <!-- Escritorio: filas tipo tabla -->
+    <div class="hidden md:block">
+      <div
+        class="grid grid-cols-[1.6fr_.8fr_.9fr_190px] gap-3 border-b border-line pb-2.5 text-xs font-bold uppercase tracking-[0.08em] text-ink-soft"
+      >
+        <span>Categoría</span>
+        <span>Lugares</span>
+        <span>Estado</span>
+        <span></span>
+      </div>
+      @for (category of categories(); track category.id) {
+        <div
+          class="grid grid-cols-[1.6fr_.8fr_.9fr_190px] items-center gap-3 border-b border-line py-2.5 text-sm"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              class="flex h-9 w-9 flex-none items-center justify-center rounded-[10px]"
+              [class.bg-brand-soft]="category.active"
+              [class.text-brand-deep]="category.active"
+              [class.bg-[#efeae2]]="!category.active"
+              [class.text-ink-soft]="!category.active"
+            >
+              <app-icon [name]="category.icon" size="18px" />
+            </span>
+            <b>{{ category.name }}</b>
+          </div>
+          <span class="tabular-nums">{{ category.places }}</span>
+          @if (category.active) {
+            <app-badge tone="sea">Activa</app-badge>
+          } @else {
+            <app-badge tone="neutral">Inactiva</app-badge>
+          }
+          <div class="flex gap-2">
+            <button
+              type="button"
+              class="h-11 rounded-btn border-[1.5px] border-brand bg-surface px-3 text-sm font-semibold text-brand-deep"
+              [attr.aria-label]="'Editar ' + category.name"
+              (click)="edit(category)"
+            >
+              Editar
+            </button>
+            @if (category.active) {
+              <button
+                type="button"
+                class="h-11 rounded-btn border-[1.5px] border-brand bg-surface px-3 text-sm font-semibold text-brand-deep"
+                (click)="toggleActive(category)"
+              >
+                Desactivar
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="gradient-action h-11 rounded-btn px-3 text-sm font-semibold text-white"
+                (click)="toggleActive(category)"
+              >
+                Activar
+              </button>
+            }
+          </div>
+        </div>
+      }
+      <p class="mt-3.5 text-[13px] leading-[1.5] text-ink-soft">
+        Una categoría inactiva deja de ofrecerse a comercios y turistas. Los lugares que ya la
+        tenían conservan su historial.
+      </p>
+    </div>
+
+    <!-- Móvil: tarjetas apiladas -->
+    <div class="flex flex-col gap-2.5 md:hidden">
+      @for (category of categories(); track category.id) {
+        <div class="flex items-center gap-3 rounded-card border border-line p-3.5">
+          <span
+            class="flex h-11 w-11 flex-none items-center justify-center rounded-xl"
+            [class.bg-brand-soft]="category.active"
+            [class.text-brand-deep]="category.active"
+            [class.bg-[#efeae2]]="!category.active"
+            [class.text-ink-soft]="!category.active"
+          >
+            <app-icon [name]="category.icon" size="22px" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <b class="block truncate text-[15px]">{{ category.name }}</b>
+            <small class="text-xs text-ink-soft">{{ category.places }} lugares</small>
+          </div>
+          <button
+            type="button"
+            class="h-11 rounded-btn border-[1.5px] border-brand bg-surface px-3 text-sm font-semibold text-brand-deep"
+            [attr.aria-label]="'Editar ' + category.name"
+            (click)="edit(category)"
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            class="h-11 rounded-btn px-3 text-sm font-semibold"
+            [class.border-[1.5px]]="category.active"
+            [class.border-brand]="category.active"
+            [class.text-brand-deep]="category.active"
+            [class.gradient-action]="!category.active"
+            [class.text-white]="!category.active"
+            (click)="toggleActive(category)"
+          >
+            {{ category.active ? 'Desactivar' : 'Activar' }}
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Nueva categoría -->
+  <section class="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 md:p-5">
+    <h2 class="text-xl">{{ editingId() ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold">Nombre</span>
+      <input
+        type="text"
+        class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+        [value]="formName()"
+        (input)="formName.set($any($event.target).value)"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold">Descripción corta</span>
+      <input
+        type="text"
+        class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+        [value]="formDescription()"
+        (input)="formDescription.set($any($event.target).value)"
+      />
+    </label>
+
+    <div class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold">Ícono</span>
+      <div class="flex flex-wrap gap-2">
+        @for (icon of icons; track icon) {
+          <button
+            type="button"
+            class="flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-line bg-surface text-ink"
+            [class.border-brand]="formIcon() === icon"
+            [class.bg-brand-soft]="formIcon() === icon"
+            [class.text-brand-deep]="formIcon() === icon"
+            [attr.aria-pressed]="formIcon() === icon"
+            [attr.aria-label]="'Ícono ' + icon"
+            (click)="formIcon.set(icon)"
+          >
+            <app-icon [name]="icon" size="22px" />
+          </button>
+        }
+      </div>
+    </div>
+
+    <button
+      type="button"
+      role="switch"
+      class="flex min-h-11 items-center gap-3 text-[15px] font-semibold"
+      [attr.aria-checked]="formActive()"
+      (click)="formActive.set(!formActive())"
+    >
+      <span
+        class="relative h-7 w-[46px] flex-none rounded-full transition-colors"
+        [class.bg-[#157347]]="formActive()"
+        [class.bg-line]="!formActive()"
+      >
+        <span
+          class="absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white transition-all"
+          [class.right-[3px]]="formActive()"
+          [class.left-[3px]]="!formActive()"
+        ></span>
+      </span>
+      {{ editingId() ? 'Activa' : 'Activa al crearla' }}
+    </button>
+
+    <div class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold">Aplica a</span>
+      <div class="flex flex-wrap gap-2">
+        @for (kind of kinds; track kind) {
+          <button
+            type="button"
+            class="h-11 rounded-full border-[1.5px] border-line bg-surface px-3.5 text-sm font-medium"
+            [class.border-brand]="formAppliesTo().includes(kind)"
+            [class.bg-brand-soft]="formAppliesTo().includes(kind)"
+            [class.text-brand-deep]="formAppliesTo().includes(kind)"
+            [attr.aria-pressed]="formAppliesTo().includes(kind)"
+            (click)="toggleAppliesTo(kind)"
+          >
+            {{ kind === 'heritage' ? 'Sitios patrimoniales' : 'Negocios' }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="gradient-action mt-1 flex h-12 items-center justify-center gap-2 rounded-btn text-base font-semibold text-white disabled:opacity-60"
+      [disabled]="!!formError() || saving()"
+      [attr.aria-describedby]="formError() ? 'category-form-error' : null"
+      (click)="submit()"
+    >
+      <app-icon [name]="editingId() ? 'check' : 'plus'" />
+      {{ saving() ? 'Guardando…' : editingId() ? 'Guardar cambios' : 'Crear categoría' }}
+    </button>
+    @if (formError(); as message) {
+      <p id="category-form-error" class="text-[13px] text-ink-soft">{{ message }}</p>
+    }
+    @if (editingId()) {
+      <button
+        type="button"
+        class="h-11 rounded-btn border-[1.5px] border-line bg-surface text-sm font-semibold"
+        (click)="cancelEdit()"
+      >
+        Cancelar
+      </button>
+    }
+  </section>
+</div>

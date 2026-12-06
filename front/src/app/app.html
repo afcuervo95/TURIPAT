@@ -1,0 +1,15 @@
+<router-outlet />
+
+<!-- Modal de confirmación compartido: cualquier pantalla lo abre con ConfirmService.ask(). -->
+@if (confirm.request(); as request) {
+  <app-confirm-dialog
+    [title]="request.title"
+    [message]="request.message ?? ''"
+    [confirmLabel]="request.confirmLabel ?? 'Confirmar'"
+    [cancelLabel]="request.cancelLabel ?? 'Cancelar'"
+    [tone]="request.tone ?? 'brand'"
+    [icon]="request.icon ?? 'logout'"
+    (confirmed)="confirm.resolve(true)"
+    (cancelled)="confirm.resolve(false)"
+  />
+}

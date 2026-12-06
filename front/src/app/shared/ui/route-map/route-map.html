@@ -1,0 +1,24 @@
+<div #mapEl class="tpt-map" role="img" [attr.aria-label]="ariaLabel()"></div>
+@if (tilesFailed()) {
+  <div class="tpt-map-offline" aria-hidden="true"></div>
+}
+
+<!-- Selector de estilo del mapa: el turista cambia entre claro y calles -->
+<div class="tpt-map-style" role="group" aria-label="Estilo del mapa">
+  <button
+    type="button"
+    [class.tpt-map-style-on]="mapStyle() === 'claro'"
+    [attr.aria-pressed]="mapStyle() === 'claro'"
+    (click)="setMapStyle('claro')"
+  >
+    Claro
+  </button>
+  <button
+    type="button"
+    [class.tpt-map-style-on]="mapStyle() === 'calles'"
+    [attr.aria-pressed]="mapStyle() === 'calles'"
+    (click)="setMapStyle('calles')"
+  >
+    Calles
+  </button>
+</div>

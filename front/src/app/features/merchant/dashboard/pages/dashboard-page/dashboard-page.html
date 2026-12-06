@@ -1,0 +1,52 @@
+<div class="flex flex-col gap-4 md:gap-5" [attr.aria-busy]="store.loading()">
+  @if (store.error(); as error) {
+    <div class="flex flex-col items-start gap-3">
+      <app-notice kind="error">{{ error.message }}</app-notice>
+      <button
+        appButton
+        variant="secondary"
+        size="sm"
+        [block]="false"
+        type="button"
+        (click)="store.load()"
+      >
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (store.data(); as data) {
+    <app-dashboard-hero
+      [name]="data.business.name"
+      [today]="data.today"
+      [hasPlace]="data.business.placeId !== null"
+      [visits]="data.summary.visits"
+    />
+
+    <section
+      aria-label="Cifras de los últimos 7 días"
+      class="grid grid-cols-2 gap-3 md:gap-4 min-[1200px]:grid-cols-4"
+    >
+      @for (card of cards(); track card.label) {
+        <app-stat-card [label]="card.label" [value]="card.value" [hint]="card.hint" />
+      }
+    </section>
+
+    <div class="grid gap-4 md:gap-5 min-[1200px]:grid-cols-[1.6fr_1fr]">
+      <app-visits-chart [days]="data.visitsByDay" />
+      <app-onboarding-checklist [onboarding]="data.onboarding" />
+    </div>
+  } @else if (store.loading()) {
+    <p class="sr-only" role="status">Cargando tu resumen…</p>
+    <div class="h-50 animate-pulse rounded-[20px] bg-line md:h-42.5" aria-hidden="true"></div>
+    <div class="grid grid-cols-2 gap-3 md:gap-4 min-[1200px]:grid-cols-4" aria-hidden="true">
+      @for (n of [1, 2, 3, 4]; track n) {
+        <div class="h-28 animate-pulse rounded-card bg-line"></div>
+      }
+    </div>
+    <div class="grid gap-4 md:gap-5 min-[1200px]:grid-cols-[1.6fr_1fr]" aria-hidden="true">
+      <div class="h-72 animate-pulse rounded-card bg-line"></div>
+      <div class="h-72 animate-pulse rounded-card bg-line"></div>
+    </div>
+  }
+</div>

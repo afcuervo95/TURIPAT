@@ -1,0 +1,13 @@
+<div class="flex min-h-dvh">
+  <app-merchant-sidebar [items]="items" />
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <app-merchant-mobile-nav [items]="items" />
+
+    <main
+      class="fabric flex-1 p-4 pb-26 md:max-[1199px]:p-7 md:max-[1199px]:pb-9 min-[1200px]:px-10 min-[1200px]:py-8"
+    >
+      <router-outlet />
+    </main>
+  </div>
+</div>

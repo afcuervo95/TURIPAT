@@ -1,0 +1,12 @@
+<article class="flex items-start gap-3 rounded-card border border-line bg-surface p-4">
+  <span
+    aria-hidden="true"
+    class="flex size-10 shrink-0 items-center justify-center rounded-field bg-brand-soft text-brand-deep"
+  >
+    <app-icon name="ticket" />
+  </span>
+  <div class="min-w-0">
+    <p class="font-bold text-ink">{{ promotion().title }}</p>
+    <p class="text-sm text-ink-soft">{{ expiry() }}</p>
+  </div>
+</article>

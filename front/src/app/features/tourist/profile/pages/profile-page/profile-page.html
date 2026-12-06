@@ -1,0 +1,40 @@
+<div class="mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 pt-6 pb-6 md:px-10">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-[28px] font-bold">Perfil</h1>
+    <p class="text-sm text-ink-soft">
+      {{ account() ? 'Tu cuenta de TURIPAT.' : 'Estás explorando como visitante.' }}
+    </p>
+  </header>
+
+  @if (account(); as current) {
+    <section
+      class="flex items-center gap-4 rounded-card border border-line bg-surface p-5"
+      aria-label="Tu cuenta"
+    >
+      <span
+        class="gradient-action flex size-14 shrink-0 items-center justify-center rounded-full font-display text-2xl font-bold text-white"
+        aria-hidden="true"
+      >
+        {{ initial() }}
+      </span>
+      <div class="flex min-w-0 flex-col gap-1">
+        <p class="truncate text-lg leading-[normal] font-bold">{{ current.name }}</p>
+        <p class="truncate text-sm text-ink-soft">{{ current.email }}</p>
+        <app-badge class="self-start" [tone]="roleTone()">{{ roleLabel() }}</app-badge>
+      </div>
+    </section>
+
+    <button type="button" appOutlineButton (click)="logout()">Cerrar sesión</button>
+  } @else {
+    <section class="flex flex-col gap-2 rounded-card border border-line bg-surface p-5">
+      <h2 class="text-lg font-bold">Explora sin cuenta</h2>
+      <p class="text-sm leading-normal text-ink-soft">
+        Tu ruta queda en este dispositivo. Con una cuenta la guardas en la nube, obtienes cupones y
+        calificas lugares.
+      </p>
+    </section>
+
+    <a routerLink="/sign-up" appActionButton>Crear cuenta</a>
+    <a routerLink="/sign-in" appOutlineButton>Iniciar sesión</a>
+  }
+</div>

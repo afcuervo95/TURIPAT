@@ -1,0 +1,38 @@
+<article
+  class="lift flex h-full flex-col gap-2.5 rounded-card bg-surface"
+  [class.border-2]="itinerary().active"
+  [class.border-brand]="itinerary().active"
+  [class.p-[13px_15px]]="itinerary().active"
+  [class.border]="!itinerary().active"
+  [class.border-line]="!itinerary().active"
+  [class.p-[14px_16px]]="!itinerary().active"
+>
+  <div class="flex items-center gap-3">
+    <app-illustration [kind]="itinerary().art" class="h-[52px] w-[52px] flex-none" />
+    <h2 class="min-w-0 flex-1 truncate text-xl">{{ itinerary().title }}</h2>
+    @if (itinerary().active) {
+      <app-badge tone="brand">En curso</app-badge>
+    }
+  </div>
+
+  <p class="text-sm text-ink-soft">{{ meta() }}</p>
+
+  <div class="mt-auto flex gap-2">
+    <button
+      type="button"
+      [class]="actionClasses()"
+      class="h-11 flex-1 rounded-[12px] text-[15px] font-semibold"
+      (click)="open.emit()"
+    >
+      {{ actionLabel() }}
+    </button>
+    <button
+      type="button"
+      class="flex h-11 w-11 items-center justify-center rounded-[12px] border-[1.5px] border-field bg-surface text-danger"
+      [attr.aria-label]="'Eliminar itinerario ' + itinerary().title"
+      (click)="remove.emit()"
+    >
+      <app-icon name="trash" />
+    </button>
+  </div>
+</article>

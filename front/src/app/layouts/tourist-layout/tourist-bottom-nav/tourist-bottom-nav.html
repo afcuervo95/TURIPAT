@@ -1,0 +1,23 @@
+<nav
+  aria-label="Navegación principal"
+  class="flex h-[calc(68px+env(safe-area-inset-bottom))] items-center justify-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+>
+  @for (item of items(); track item.route) {
+    <a
+      [routerLink]="item.route"
+      routerLinkActive="text-brand! font-bold"
+      ariaCurrentWhenActive="page"
+      class="group flex w-full max-w-32 flex-1 flex-col items-center gap-[3px] text-xs leading-[normal] text-ink-soft transition duration-200 hover:text-brand-deep focus-visible:text-brand-deep active:scale-95"
+    >
+      <span
+        class="relative grid place-items-center before:absolute before:-inset-x-3 before:-inset-y-1.5 before:rounded-full before:bg-brand-soft before:opacity-0 before:transition-opacity before:duration-200 group-hover:before:opacity-100 group-focus-visible:before:opacity-100"
+      >
+        <app-icon
+          [name]="item.icon"
+          class="relative size-5.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5"
+        />
+      </span>
+      {{ item.label }}
+    </a>
+  }
+</nav>

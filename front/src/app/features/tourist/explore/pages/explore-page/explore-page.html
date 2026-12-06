@@ -1,0 +1,153 @@
+<!--
+  Móvil/tablet: una columna (Mockup 03).
+  PC (lg): dos columnas — izquierda: ilustración, título y acciones · derecha: lugares cercanos.
+-->
+<div
+  class="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-[1.15fr_1fr] lg:items-start lg:gap-12 lg:px-6 lg:py-10"
+>
+  <div>
+    <app-home-hero />
+
+    <section class="px-5 pt-5 sm:mx-auto sm:max-w-xl lg:mx-0 lg:max-w-none lg:px-0 lg:pt-8">
+      <h1 class="mb-2 text-[28px] font-bold leading-tight text-ink lg:text-5xl">
+        Descubre Pereira a tu ritmo
+      </h1>
+      <p class="mb-5 text-[15px] leading-relaxed text-ink-soft lg:text-lg">
+        Arma una ruta con tu horario y lo que te gusta. Sin registro.
+      </p>
+
+      <a appButton routerLink="/plan" class="sm:max-w-xs">Armar mi ruta</a>
+    </section>
+  </div>
+
+  <section
+    aria-labelledby="cercanos-titulo"
+    class="px-5 pb-8 pt-6 sm:mx-auto sm:max-w-xl lg:mx-0 lg:max-w-none lg:px-0 lg:pt-0"
+  >
+    <div class="mb-3 flex min-h-6 items-center justify-between gap-3">
+      <h2
+        id="cercanos-titulo"
+        class="text-[11px] font-bold uppercase tracking-[.12em] text-ink-soft"
+      >
+        {{ hasPosition() ? 'Cerca de ti' : 'Lugares para visitar' }}
+      </h2>
+      <p role="status" class="flex items-center gap-1.5 text-xs text-ink-soft">
+        @if (isLocating()) {
+          <span
+            class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand border-r-transparent"
+            aria-hidden="true"
+          ></span>
+          Buscando tu ubicación…
+        }
+      </p>
+    </div>
+
+    @switch (notice()) {
+      @case ('activate') {
+        <div
+          class="mb-3 flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-2"
+        >
+          <p class="text-sm text-ink-soft">Activa la ubicación para ordenar por cercanía.</p>
+          <button
+            appButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            [block]="false"
+            class="shrink-0 px-3"
+            (click)="openPermissionSheet()"
+          >
+            Activar
+          </button>
+        </div>
+      }
+      @case ('retry') {
+        <div
+          class="mb-3 flex items-center justify-between gap-3 rounded-card border border-warning/30 bg-warning-soft px-4 py-2"
+        >
+          <p class="text-sm text-ink">
+            No pudimos encontrar tu ubicación a tiempo. Revisa la señal o la ubicación del
+            dispositivo.
+          </p>
+          <button
+            appButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            [block]="false"
+            class="shrink-0 px-3"
+            (click)="retryLocation()"
+          >
+            Reintentar
+          </button>
+        </div>
+      }
+      @case ('denied') {
+        <p class="mb-3 rounded-card border border-line bg-surface px-4 py-3 text-sm text-ink-soft">
+          La ubicación está bloqueada para este sitio. Puedes activarla desde el ícono del candado,
+          junto a la dirección del navegador.
+        </p>
+      }
+      @case ('unsupported') {
+        <p class="mb-3 rounded-card border border-line bg-surface px-4 py-3 text-sm text-ink-soft">
+          Este navegador no permite usar la ubicación aquí. Necesita una conexión segura (HTTPS).
+        </p>
+      }
+    }
+
+    <ul class="divide-y divide-line rounded-card border border-line bg-surface px-4">
+      @for (place of places(); track place.id) {
+        <li>
+          <app-place-card [place]="place" [link]="['/place', place.id]" />
+        </li>
+      } @empty {
+        @switch (placesStatus()) {
+          @case ('loading') {
+            <li class="py-6 text-center text-sm text-ink-soft">Cargando lugares…</li>
+          }
+          @case ('error') {
+            <li class="flex flex-col items-center gap-2 py-6 text-center text-sm text-ink-soft">
+              No pudimos cargar los lugares. Revisa tu conexión e inténtalo de nuevo.
+              <button
+                appButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                [block]="false"
+                class="px-3"
+                (click)="retryPlaces()"
+              >
+                Reintentar
+              </button>
+            </li>
+          }
+          @default {
+            <li class="py-6 text-center text-sm text-ink-soft">
+              {{
+                hasPosition()
+                  ? 'No encontramos lugares cerca de ti.'
+                  : 'Aún no hay lugares para mostrar.'
+              }}
+            </li>
+          }
+        }
+      }
+    </ul>
+
+    <p class="mx-auto mt-4 max-w-sm text-center text-xs leading-relaxed text-ink-soft">
+      Tu ruta queda en este dispositivo. Solo enviamos una señal anónima.
+    </p>
+  </section>
+</div>
+
+<app-sheet
+  [open]="showPermissionSheet()"
+  (openChange)="onPermissionSheetChange($event)"
+  labelledBy="ubicacion-titulo"
+>
+  <app-location-permission
+    titleId="ubicacion-titulo"
+    (allow)="allowLocation()"
+    (dismiss)="dismissLocation()"
+  />
+</app-sheet>

@@ -1,0 +1,173 @@
+<div class="flex min-h-dvh flex-col min-[1200px]:flex-row">
+  <app-brand-panel />
+
+  <main
+    class="fabric flex flex-1 flex-col items-center gap-5 p-4 md:max-[1199px]:p-7 min-[1200px]:justify-center min-[1200px]:px-14 min-[1200px]:py-10"
+  >
+    <div
+      class="hidden w-full max-w-[560px] rounded-card border border-line bg-[#fffbf7] p-5 md:max-[1199px]:block"
+    >
+      <app-benefit-list [compact]="true" />
+    </div>
+
+    <div class="flex w-full max-w-[560px] flex-col gap-4">
+      <div>
+        <h2 class="text-2xl leading-[normal] font-bold md:text-[30px]">Registra tu negocio</h2>
+        <p class="mt-1 text-sm leading-[1.45] text-ink-soft md:text-[15px]">
+          Toma menos de 3 minutos.
+        </p>
+      </div>
+
+      <form [formRoot]="form" class="flex flex-col gap-4">
+        <div class="grid gap-3.5 md:grid-cols-2">
+          <app-labeled-field
+            label="Nombre del establecimiento"
+            fieldId="reg-name"
+            [error]="nameError()"
+          >
+            <input
+              id="reg-name"
+              type="text"
+              autocomplete="organization"
+              appTextInput
+              [formField]="form.name"
+              [attr.aria-invalid]="nameError() ? true : null"
+              [attr.aria-describedby]="nameError() ? 'reg-name-error' : null"
+            />
+          </app-labeled-field>
+
+          <app-labeled-field label="Dirección" fieldId="reg-address" [error]="addressError()">
+            <input
+              id="reg-address"
+              type="text"
+              autocomplete="street-address"
+              appTextInput
+              [formField]="form.address"
+              [attr.aria-invalid]="addressError() ? true : null"
+              [attr.aria-describedby]="addressError() ? 'reg-address-error' : null"
+            />
+          </app-labeled-field>
+
+          <app-labeled-field label="Correo" fieldId="reg-email" [error]="emailError()">
+            <input
+              id="reg-email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              appTextInput
+              [formField]="form.email"
+              [attr.aria-invalid]="emailError() ? true : null"
+              [attr.aria-describedby]="emailError() ? 'reg-email-error' : null"
+            />
+          </app-labeled-field>
+
+          <app-labeled-field label="Contraseña" fieldId="reg-password" [error]="passwordError()">
+            <input
+              id="reg-password"
+              type="password"
+              autocomplete="new-password"
+              appTextInput
+              [formField]="form.password"
+              [attr.aria-invalid]="passwordError() ? true : null"
+              [attr.aria-describedby]="passwordError() ? 'reg-password-error' : null"
+            />
+          </app-labeled-field>
+        </div>
+
+        <div class="grid grid-cols-[1fr_96px] gap-3.5">
+          <app-labeled-field label="NIT (sin dígito de verificación)" fieldId="reg-nit">
+            <input
+              id="reg-nit"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              appTextInput
+              [formField]="form.nit"
+              [class.border-2!]="nitMessage()"
+              [class.border-success!]="nitMessage()?.kind === 'ok'"
+              [class.border-danger!]="nitMessage()?.kind === 'error'"
+              [attr.aria-invalid]="nitMessage()?.kind === 'error' ? true : null"
+              aria-describedby="reg-nit-status"
+            />
+          </app-labeled-field>
+          <app-labeled-field label="Dígito" fieldId="reg-digit">
+            <input
+              id="reg-digit"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              appTextInput
+              class="text-center"
+              [formField]="form.digit"
+              [class.border-2!]="nitMessage()"
+              [class.border-success!]="nitMessage()?.kind === 'ok'"
+              [class.border-danger!]="nitMessage()?.kind === 'error'"
+              [attr.aria-invalid]="nitMessage()?.kind === 'error' ? true : null"
+              aria-describedby="reg-nit-status"
+            />
+          </app-labeled-field>
+        </div>
+
+        <div id="reg-nit-status" aria-live="polite">
+          @if (nitMessage(); as message) {
+            <p
+              class="-mt-1.5 flex items-center gap-2 text-sm leading-[normal] font-semibold"
+              [class]="message.kind === 'ok' ? 'text-success' : 'text-danger'"
+            >
+              @if (message.kind === 'ok') {
+                <app-icon name="check" class="size-5 flex-none" />
+              }
+              {{ message.text }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label class="flex min-h-11 items-start gap-2.5 text-sm leading-[1.45]">
+            <input
+              type="checkbox"
+              class="peer sr-only"
+              [formField]="form.accepted"
+              [attr.aria-invalid]="acceptedError() ? true : null"
+              [attr.aria-describedby]="acceptedError() ? 'reg-accepted-error' : null"
+            />
+            <span
+              class="mt-px flex size-[22px] flex-none items-center justify-center rounded-md border-[1.5px] border-field bg-surface text-white peer-checked:border-transparent peer-checked:bg-linear-135 peer-checked:from-brand peer-checked:to-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand peer-checked:*:opacity-100"
+            >
+              <app-icon name="check" class="size-4 opacity-0" />
+            </span>
+            <span>
+              Acepto el tratamiento de mis datos según la
+              <button
+                type="button"
+                class="leading-[normal] font-bold text-info underline"
+                (click)="showPrivacyNotice()"
+              >
+                política de privacidad
+              </button>
+              (Ley 1581 de 2012).
+            </span>
+          </label>
+          @if (acceptedError(); as message) {
+            <p id="reg-accepted-error" role="alert" class="text-sm leading-[normal] text-danger">
+              {{ message }}
+            </p>
+          }
+        </div>
+
+        @if (notice(); as current) {
+          <app-notice [kind]="current.kind">{{ current.text }}</app-notice>
+        }
+
+        <button type="submit" appActionButton [disabled]="form().submitting()">
+          {{ form().submitting() ? 'Creando tu cuenta…' : 'Crear mi cuenta' }}
+        </button>
+      </form>
+
+      <p class="text-center text-sm leading-[normal]">
+        ¿Ya tienes cuenta?
+        <a routerLink="/merchant/login" class="font-bold text-info underline">Inicia sesión</a>
+      </p>
+    </div>
+  </main>
+</div>

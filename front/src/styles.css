@@ -1,0 +1,319 @@
+/* TURIPAT — base común de estilos (Mockups 01 y 02 · Sistema de diseño v1.3) */
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   1 · Paleta de color, tipografía, espaciado, radios y elevación (Mockup 01)
+   --------------------------------------------------------------------------- */
+@theme {
+  /* Acción y patrimonio */
+  --color-brand: #c2410c;
+  --color-brand-deep: #9a3412;
+  --color-brand-bright: #f97316;
+  --color-brand-soft: #ffede0;
+  --color-accent: #b5245a;
+  --color-accent-bright: #e0457b;
+
+  /* Lugares y comercio */
+  --color-sea: #0f6e6e;
+  --color-sea-bright: #2e9291;
+  --color-sea-soft: #ddf1f0;
+
+  /* Neutros cálidos */
+  --color-ink: #19130a;
+  --color-ink-soft: #5b5348;
+  --color-field: #857b6e;
+  --color-line: #e4ded5;
+  --color-canvas: #f4f2ee;
+  --color-surface: #ffffff;
+
+  /* Estados */
+  --color-success: #157347;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fff3d1;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde8e6;
+  --color-info: #1d5fa8;
+
+  /* Decoración (nunca bajo texto ni como texto) */
+  --color-sun: #f5b82e;
+  --color-lima: #8dbe3f;
+
+  /* Mapa (ilustración) */
+  --color-map-ground: #ece6dd;
+  --color-map-water: #cbe5e5;
+
+  /* Tipografía */
+  --font-display: 'Bricolage Grotesque', 'Public Sans', system-ui, sans-serif;
+  --font-sans: 'Public Sans', system-ui, sans-serif;
+
+  /* Radios: botones 14 · campos 12 · tarjetas 16 · hojas 24 · chips 999 */
+  --radius-btn: 14px;
+  --radius-field: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+
+  /* Elevación: sin sombra en tarjetas; solo hojas (0 −8 24 · 12%) */
+  --shadow-sheet: 0 -8px 24px rgb(25 19 10 / 0.12);
+  --shadow-lift: 0 8px 20px rgb(25 19 10 / 0.18);
+}
+
+/* ---------------------------------------------------------------------------
+   2 · Base
+   --------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  /* Foco visible para teclado (accesibilidad WCAG 2.1 AA) */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   3 · Utilidades del sistema de diseño
+   --------------------------------------------------------------------------- */
+
+/* Degradado de acción 135° · #C2410C → #B5245A (botones primarios) */
+/* Tamaño por defecto del ícono compartido: las clases (size-4, size-5…) o el
+   input [size] del componente lo sobrescriben. */
+app-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.gradient-action {
+  background-image: linear-gradient(135deg, #c2410c, #b5245a);
+}
+
+/* Degradado turquesa 135° · #2E9291 → #0F6E6E (miniaturas) */
+.gradient-sea {
+  background-image: linear-gradient(135deg, #2e9291, #0f6e6e);
+}
+
+/* Degradado amanecer 135° · #F5B82E → #F97316 → #E0457B (fondos de héroe) */
+.gradient-dawn {
+  background-image: linear-gradient(135deg, #f5b82e, #f97316, #e0457b);
+}
+
+/* Franja 90° · #F97316 → #B5245A → #0F6E6E · solo 3 px, nunca bajo texto */
+.ala-strip {
+  height: 3px;
+  background-image: linear-gradient(90deg, #f97316, #b5245a 50%, #0f6e6e);
+}
+
+/* Fondo de pantalla: rombos de tejido al 7% sobre #F4F2EE */
+.fabric {
+  background-color: var(--color-canvas);
+  background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2230%22%20height%3D%2230%22%3E%3Cpath%20d%3D%22M15.0%204%20L26%2015.0%20L15.0%2026%20L4%2015.0Z%22%20fill%3D%22none%22%20stroke%3D%22%230F6E6E%22%20stroke-opacity%3D%220.07%22%20stroke-width%3D%221%22/%3E%3C/svg%3E');
+  background-size: 30px 30px;
+}
+
+/* ---------------------------------------------------------------------------
+   4 · Movimiento (Mockup 02) — 1,2 s a 6 s, curvas suaves, con significado
+   --------------------------------------------------------------------------- */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(4px);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0.25;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes pin-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes route-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: 200px 0;
+  }
+}
+
+/* Palma de cera y rama de café: se mecen (6 s) */
+.a-sway {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: sway 6s ease-in-out infinite;
+}
+
+/* Sol: late suave (5 s) */
+.a-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 5s ease-in-out infinite;
+}
+
+/* Aro del sol: gira (60 s) */
+.a-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: revolve 60s linear infinite;
+}
+
+/* Vapor de la taza de café: sube (3,2 s) */
+.a-rise {
+  animation: rise 3.2s ease-in-out infinite;
+}
+
+.a-rise.d2 {
+  animation-delay: 1.1s;
+}
+
+.a-rise.d3 {
+  animation-delay: 2.2s;
+}
+
+/* Chiva: rebota suave (1,6 s) */
+.a-bob {
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+.a-drift {
+  animation: drift 14s ease-in-out infinite;
+}
+
+/* Pin de ubicación: pulso GPS (2,4 s) */
+.a-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pin-pulse 2.4s ease-out infinite;
+}
+
+/* Ruta: línea punteada en movimiento (1,2 s) */
+.a-dash {
+  animation: route-dash 1.2s linear infinite;
+}
+
+/* Esqueleto de carga */
+.skel {
+  background: linear-gradient(90deg, #eee8e0 0, #f7f3ee 50%, #eee8e0 100%);
+  background-size: 400px 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 8px;
+}
+
+/* Tarjetas: se elevan 2 px al pasar el cursor (0,2 s) */
+.lift {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.lift:hover {
+  transform: translateY(-2px);
+}
+
+/* Regla de movimiento 3: «reducir movimiento» desactiva todo */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.btn-getup{
+  transition: transform 0.2s ease; /* Hace que el movimiento sea suave */
+}
+
+.btn-getup{
+  transform: translateY(-5px); /* Mueve el botón 5 píxeles hacia arriba */
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3); /* Opcional: añade una sombra para dar efecto de altura */
+}

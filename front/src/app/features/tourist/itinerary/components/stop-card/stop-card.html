@@ -1,0 +1,53 @@
+<article
+  class="flex h-[58px] items-center gap-2.5 rounded-btn bg-surface px-3 transition-transform duration-200"
+  [class.border-2]="stop().selected"
+  [class.border-brand]="stop().selected"
+  [class.border-line]="!stop().selected"
+  [class.shadow-lift]="stop().selected"
+  [class.translate-x-1.5]="stop().selected"
+>
+  <!-- Asa de arrastre para reordenar (RF-07) -->
+  <button
+    type="button"
+    class="flex h-11 w-6 flex-none cursor-grab touch-none items-center justify-center border-0 bg-transparent p-0 active:cursor-grabbing"
+    [attr.aria-label]="'Reordenar parada ' + stop().name"
+    (pointerdown)="grab.emit($event)"
+    (keydown.arrowup)="move.emit(-1)"
+    (keydown.arrowdown)="move.emit(1)"
+  >
+    <app-icon
+      name="grip"
+      size="24px"
+      [class.text-brand]="stop().selected"
+      [class.text-ink-soft]="!stop().selected"
+    />
+  </button>
+
+  <span
+    class="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full text-[13px] font-bold text-white"
+    [class.gradient-action]="!stop().quiet"
+    [class.bg-sea]="stop().quiet"
+  >
+    {{ order() }}
+  </span>
+
+  <button
+    type="button"
+    class="min-w-0 flex-1 border-0 bg-transparent p-0 text-left"
+    [attr.aria-pressed]="stop().selected"
+    [attr.aria-label]="'Elegir ' + stop().name + ' como destino'"
+    (click)="choose.emit()"
+  >
+    <b class="block truncate text-[15px]">{{ stop().name }}</b>
+    <small class="block truncate text-xs text-ink-soft">{{ meta() }}</small>
+  </button>
+
+  <button
+    type="button"
+    class="flex h-11 w-11 flex-none items-center justify-center border-0 bg-transparent p-0 text-ink-soft"
+    [attr.aria-label]="'Quitar parada ' + stop().name"
+    (click)="remove.emit()"
+  >
+    <app-icon name="close" />
+  </button>
+</article>

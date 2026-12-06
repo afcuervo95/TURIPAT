@@ -1,0 +1,44 @@
+<app-tourist-auth-shell
+  title="Inicia sesión"
+  description="Entra para ver tus rutas guardadas, tus cupones y tus calificaciones. Para explorar no la necesitas."
+>
+  <form [formRoot]="form" class="flex flex-col gap-4">
+    <app-labeled-field label="Correo" fieldId="signin-email" [error]="emailError()">
+      <input
+        id="signin-email"
+        type="email"
+        inputmode="email"
+        autocomplete="username"
+        appTextInput
+        [formField]="form.email"
+        [attr.aria-invalid]="emailError() ? true : null"
+        [attr.aria-describedby]="emailError() ? 'signin-email-error' : null"
+      />
+    </app-labeled-field>
+
+    <app-labeled-field label="Contraseña" fieldId="signin-password" [error]="passwordError()">
+      <input
+        id="signin-password"
+        type="password"
+        autocomplete="current-password"
+        appTextInput
+        [formField]="form.password"
+        [attr.aria-invalid]="passwordError() ? true : null"
+        [attr.aria-describedby]="passwordError() ? 'signin-password-error' : null"
+      />
+    </app-labeled-field>
+
+    @if (notice(); as current) {
+      <app-notice [kind]="current.kind">{{ current.text }}</app-notice>
+    }
+
+    <button type="submit" appActionButton [disabled]="form().submitting()">
+      {{ form().submitting() ? 'Ingresando…' : 'Iniciar sesión' }}
+    </button>
+  </form>
+
+  <p class="text-center text-sm leading-[normal]">
+    ¿Aún no tienes cuenta?
+    <a routerLink="/sign-up" class="font-bold text-info underline">Crea una</a>
+  </p>
+</app-tourist-auth-shell>

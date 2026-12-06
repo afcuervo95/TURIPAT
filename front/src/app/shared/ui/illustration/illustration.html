@@ -1,0 +1,95 @@
+<div class="gradient-sea h-full w-full overflow-hidden rounded-[12px]">
+  <svg class="h-full w-full" viewBox="0 0 52 52" aria-hidden="true">
+    @switch (kind()) {
+      <!-- Templo · rutas por el centro histórico -->
+      @case ('temple') {
+        <g class="a-glow">
+          <circle cx="40" cy="14" r="6" fill="#f5b82e" />
+        </g>
+        <g class="a-spin">
+          <circle
+            cx="40"
+            cy="14"
+            r="14"
+            fill="none"
+            stroke="#f4f2ee"
+            stroke-opacity=".55"
+            stroke-width="1"
+            stroke-dasharray="3 5"
+          />
+        </g>
+        <g
+          transform="translate(14 10) scale(0.22)"
+          fill="none"
+          stroke="#f4f2ee"
+          stroke-width="5.91"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path d="M0 200 V90 L80 50 L160 90 V200" />
+          <path d="M58 64 V20 L80 0 L102 20 V64" />
+          <path d="M80 0 V-14 M74 -8 H86" />
+          <path d="M72 26 a8 8 0 0 1 16 0 V40 H72Z" />
+          <circle cx="80" cy="84" r="12" />
+          <path d="M80 72 V96 M68 84 H92" stroke-opacity=".5" />
+          <path d="M62 200 V140 a18 18 0 0 1 36 0 V200" fill="#f97316" fill-opacity=".9" />
+          <path d="M18 160 V130 a9 9 0 0 1 18 0 V160Z" />
+          <path d="M124 160 V130 a9 9 0 0 1 18 0 V160Z" />
+          <path d="M0 112 H160" stroke-opacity=".5" />
+          <path d="M-14 200 H174" />
+        </g>
+      }
+      <!-- Taza de café · el vapor sube (3,2 s) -->
+      @case ('coffee') {
+        <g
+          transform="translate(12 20) scale(0.45)"
+          fill="none"
+          stroke="#f4f2ee"
+          stroke-width="2.89"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path class="a-rise" d="M14 -10 c-6 -8 6 -14 0 -22" />
+          <path class="a-rise d2" d="M28 -10 c-6 -8 6 -14 0 -22" />
+          <path class="a-rise d3" d="M42 -10 c-6 -8 6 -14 0 -22" />
+          <path d="M0 0 H56 V22 a28 28 0 0 1 -56 0Z" fill="#f97316" fill-opacity=".9" />
+          <path d="M56 6 h8 a9 9 0 0 1 0 18 h-10" />
+          <path d="M-12 52 H68" />
+          <path d="M6 14 l4 -4 l4 4 l-4 4z" stroke-opacity=".9" />
+          <path d="M19 14 l4 -4 l4 4 l-4 4z" stroke-opacity=".9" />
+          <path d="M32 14 l4 -4 l4 4 l-4 4z" stroke-opacity=".9" />
+          <path d="M45 14 l4 -4 l4 4 l-4 4z" stroke-opacity=".9" />
+        </g>
+      }
+      <!-- Montañas · fondos y miradores -->
+      @case ('mountains') {
+        <g
+          transform="translate(4 10)"
+          fill="none"
+          stroke="#f4f2ee"
+          stroke-opacity="0.8"
+          stroke-width="1.2"
+          stroke-linejoin="round"
+        >
+          <path d="M0 34 L8.64 11.9 L14.4 20.4 L23.04 3.4 L31.68 18.7 L37.44 10.2 L48 34" />
+          <path d="M21.12 6.12 l1.92 4.08 l1.92 -2.04" stroke-opacity=".7" />
+        </g>
+        <g class="a-glow">
+          <circle cx="42" cy="12" r="5" fill="#f5b82e" />
+        </g>
+        <g class="a-spin">
+          <circle
+            cx="42"
+            cy="12"
+            r="13"
+            fill="none"
+            stroke="#f4f2ee"
+            stroke-opacity=".55"
+            stroke-width="1"
+            stroke-dasharray="3 5"
+          />
+        </g>
+      }
+    }
+  </svg>
+</div>

@@ -1,0 +1,12 @@
+<dialog
+  #dialog
+  [attr.aria-labelledby]="labelledBy()"
+  (close)="onClose()"
+  (click)="onDialogClick($event)"
+  class="m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-surface p-0 text-ink shadow-sheet backdrop:bg-black/55 lg:m-auto lg:max-w-md lg:rounded-sheet"
+>
+  <div class="px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 lg:px-6 lg:pb-6 lg:pt-6">
+    <div aria-hidden="true" class="mx-auto mb-4 h-1 w-11 rounded-full bg-line lg:hidden"></div>
+    <ng-content />
+  </div>
+</dialog>

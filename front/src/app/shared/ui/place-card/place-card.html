@@ -1,0 +1,46 @@
+@if (link(); as target) {
+  <a
+    [routerLink]="target"
+    class="-mx-2 flex items-center justify-between gap-3 rounded-field px-2 py-3 transition hover:bg-canvas"
+  >
+    <ng-container *ngTemplateOutlet="content" />
+  </a>
+} @else {
+  <div class="flex items-center justify-between gap-3 py-3">
+    <ng-container *ngTemplateOutlet="content" />
+  </div>
+}
+
+<ng-template #content>
+  <span class="flex min-w-0 items-center gap-3">
+    <span
+      aria-hidden="true"
+      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-field"
+      [class]="place().tone === 'brand' ? 'bg-brand-soft text-brand-deep' : 'bg-sea-soft text-sea'"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
+        />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+    </span>
+    <span class="min-w-0">
+      <span class="block truncate text-sm font-bold text-ink">{{ place().name }}</span>
+      <span class="block text-xs text-ink-soft">
+        {{ place().category }}
+        @if (place().distanceLabel) {
+          · {{ place().distanceLabel }}
+        }
+      </span>
+    </span>
+  </span>
+
+  @if (place().lessCrowded) {
+    <span class="shrink-0 rounded-full bg-sea-soft px-2.5 py-1 text-[11px] font-semibold text-sea">
+      Menos concurrido
+    </span>
+  }
+</ng-template>

@@ -1,0 +1,68 @@
+<header
+  class="relative flex h-15 items-center justify-between border-b border-line bg-surface px-4"
+>
+  <div class="ala-strip absolute inset-x-0 top-0"></div>
+
+  <div class="flex min-w-0 items-center gap-2.5">
+    <span
+      class="gradient-action flex size-8 shrink-0 items-center justify-center rounded-full text-white"
+    >
+      <app-icon name="pin" class="size-5" />
+    </span>
+    <span class="min-w-0 text-[15px] leading-[1.15] font-bold">
+      <span class="block truncate">{{ account()?.name }}</span>
+      <span class="text-xs font-medium text-ink-soft">{{ brandSubtitle() }}</span>
+    </span>
+  </div>
+
+  <button
+    type="button"
+    class="flex size-11 items-center justify-center rounded-full border border-line bg-surface"
+    aria-label="Menú de la cuenta"
+    aria-haspopup="true"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="menuOpen.set(!menuOpen())"
+  >
+    <app-icon name="menu" class="size-5" />
+  </button>
+
+  @if (menuOpen()) {
+    <div
+      class="absolute top-full right-4 z-30 mt-2 w-64 rounded-card border border-line bg-surface p-4 shadow-lift"
+    >
+      <p class="text-sm leading-[normal] font-bold">{{ account()?.name }}</p>
+      <p class="text-[13px] leading-[normal] break-words text-ink-soft">{{ account()?.email }}</p>
+      <button
+        type="button"
+        class="mt-1 flex min-h-11 items-center text-sm leading-[normal] font-bold text-info underline"
+        (click)="logout()"
+      >
+        Cerrar sesión
+      </button>
+    </div>
+  }
+</header>
+
+<nav
+  aria-label="Panel del comercio"
+  class="fixed inset-x-0 bottom-0 z-20 flex h-19 border-t border-line bg-surface px-1.5 pt-1.5 pb-3.5"
+>
+  @for (item of items(); track item.route) {
+    <a
+      [routerLink]="item.route"
+      routerLinkActive="text-brand-deep"
+      #tab="routerLinkActive"
+      ariaCurrentWhenActive="page"
+      [attr.aria-label]="item.label"
+      class="flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-xl text-[11px] font-semibold text-ink-soft"
+    >
+      <span
+        class="flex h-[26px] w-[42px] items-center justify-center rounded-full"
+        [class.bg-brand-soft]="tab.isActive"
+      >
+        <app-icon [name]="item.icon" class="size-5" />
+      </span>
+      {{ item.shortLabel }}
+    </a>
+  }
+</nav>

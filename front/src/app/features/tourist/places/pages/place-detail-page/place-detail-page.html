@@ -1,0 +1,108 @@
+@if (place(); as detail) {
+  <section class="mx-auto w-full max-w-5xl pb-10">
+    <!-- Hero del mockup 10: ilustración del sistema de diseño sobre el degradado mar, con sol y Volver. -->
+    <div
+      class="relative isolate h-56 overflow-hidden bg-gradient-to-br from-sea-bright to-sea sm:mx-6 sm:h-72 sm:rounded-card lg:mx-8 lg:h-80"
+    >
+      <div class="absolute inset-0 flex items-center justify-center">
+        <app-illustration [kind]="illustration()" class="h-32 w-32 text-canvas sm:h-40 sm:w-40" />
+      </div>
+      <app-sun
+        class="right-8 top-8 size-[72px] text-canvas/55 sm:size-[88px]"
+        [radius]="26"
+        [ring]="34"
+      />
+      <a
+        routerLink="/explore"
+        aria-label="Volver a Explorar"
+        class="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-surface text-ink shadow-lift transition hover:brightness-95"
+      >
+        <app-icon name="chevron-left" size="22" />
+      </a>
+    </div>
+
+    <div class="grid gap-8 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:px-8">
+      <div class="flex flex-col gap-5">
+        <div class="flex flex-wrap items-center gap-2">
+          @for (category of detail.categories; track category.id) {
+            <app-badge tone="brand">{{ category.name }}</app-badge>
+          }
+          @if (opening(); as status) {
+            <app-badge [tone]="status.open ? 'sea' : 'neutral'">{{ status.label }}</app-badge>
+          }
+        </div>
+
+        <h1 class="font-display text-3xl font-bold leading-tight text-ink">{{ detail.name }}</h1>
+
+        @if (rating(); as score) {
+          <p class="flex items-center gap-1.5 text-sm text-ink-soft">
+            <app-icon name="star" size="18" class="text-sun" />
+            <b class="text-ink">{{ score.average }}</b>
+            <span aria-hidden="true">·</span>
+            <span>{{ score.count }}</span>
+          </p>
+        }
+
+        <div class="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+          <p class="flex items-start gap-3 text-sm text-ink">
+            <app-icon name="pin" class="mt-0.5 shrink-0 text-brand" />
+            <span>{{ detail.address.line }}, {{ detail.address.city }}</span>
+          </p>
+          <p class="flex items-start gap-3 text-sm text-ink">
+            <!-- El catálogo de íconos no trae reloj: se dibuja con el mismo trazo (mockup 10). -->
+            <svg
+              class="mt-0.5 size-5 shrink-0 text-brand"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" stroke-linecap="round" />
+            </svg>
+            <span>
+              @for (line of weekHours(); track line) {
+                <span class="block">{{ line }}</span>
+              }
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <aside class="flex flex-col gap-3">
+        <h2 class="font-display text-lg font-bold text-ink">Promociones</h2>
+        @if (promotions().length) {
+          @for (promotion of promotions(); track promotion.id) {
+            <app-promo-card [promotion]="promotion" />
+          }
+        } @else {
+          <p class="rounded-card border border-dashed border-line p-4 text-sm text-ink-soft">
+            Este lugar no tiene promociones vigentes.
+          </p>
+        }
+      </aside>
+    </div>
+
+    <div class="px-4 sm:px-6 lg:px-8">
+      <app-action-bar hint="Abre Google Maps con la ruta a pie hacia el lugar.">
+        <button
+          appButton
+          type="button"
+          [attr.aria-label]="'Cómo llegar a ' + detail.name"
+          (click)="navigate()"
+        >
+          <app-icon name="navigate" />
+          Cómo llegar
+        </button>
+      </app-action-bar>
+    </div>
+  </section>
+} @else if (state().status === 'error') {
+  <section class="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 py-12">
+    <app-notice kind="error">No encontramos este lugar. Puede que ya no esté publicado.</app-notice>
+    <a appButton variant="secondary" routerLink="/explore">Volver a Explorar</a>
+  </section>
+} @else {
+  <p class="px-5 py-12 text-center text-ink-soft" role="status">Cargando la ficha del lugar…</p>
+}

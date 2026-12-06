@@ -1,0 +1,139 @@
+<!-- Encabezado (Mockup 29/30/39): título y subtítulo, sin acciones. -->
+<header>
+  <h1 class="font-display text-2xl leading-[normal] font-bold md:text-[28px] min-[1200px]:text-[32px]">
+    Canjear cupón
+  </h1>
+  <p class="mt-1 text-sm leading-[1.45] text-ink-soft md:text-[15px]">
+    Escribe el código que te muestra el turista y validalo antes de dar el descuento.
+  </p>
+</header>
+
+@if (notice(); as message) {
+  <app-notice kind="info" class="mt-4">{{ message }}</app-notice>
+}
+
+<div class="mt-5 grid gap-5 min-[1200px]:grid-cols-[1fr_380px]">
+  <!-- Código + cupón válido -->
+  <div class="flex flex-col gap-4">
+    <!-- Código del cupón (Mockup 29/30/39) -->
+    <section class="flex flex-col gap-3.5 rounded-card border border-line bg-surface p-4 md:p-5">
+      <label for="coupon-code" class="text-sm font-semibold">Código del cupón</label>
+      <div class="flex flex-col gap-2.5 md:flex-row">
+        <input
+          id="coupon-code"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="CER-7K4M-29"
+          [value]="code()"
+          (input)="onCode($event)"
+          (keyup.enter)="validate()"
+          class="h-14 w-full rounded-field border-[1.5px] border-field bg-surface px-4 font-display text-[22px] font-semibold tracking-[0.08em] text-ink placeholder:text-field"
+        />
+        <button
+          appButton
+          type="button"
+          class="h-14! flex-none md:w-auto md:min-w-[140px]"
+          [disabled]="busy()"
+          (click)="validate()"
+        >
+          Validar
+        </button>
+      </div>
+      <button
+        appButton
+        type="button"
+        variant="secondary"
+        (click)="scanning.set(true)"
+      >
+        <app-icon name="scan" class="size-5 flex-none" />
+        Escanear con la cámara
+      </button>
+      @if (error(); as message) {
+        <app-notice kind="error">{{ message }}</app-notice>
+      }
+    </section>
+
+    <!-- Cupón válido (Mockup 29/30/39) -->
+    @if (coupon(); as valid) {
+      <section
+        class="relative flex flex-col gap-3 overflow-hidden rounded-card border-2 border-success bg-gradient-to-b from-[#F1FAF5] to-surface p-4 md:p-5"
+      >
+        <app-icon
+          name="leaf"
+          aria-hidden="true"
+          class="absolute -right-2 -top-2 size-24 text-success/15"
+        />
+        <div class="relative flex items-center gap-3">
+          <span class="flex size-10 flex-none items-center justify-center rounded-full bg-success text-white">
+            <app-icon name="check" class="size-5" />
+          </span>
+          <b class="font-display text-lg text-[#0F5132]">Cupón válido</b>
+        </div>
+
+        <dl class="relative grid grid-cols-2 gap-x-5 gap-y-2.5 text-sm">
+          <div>
+            <dt class="text-xs text-ink-soft">Promoción</dt>
+            <dd class="font-semibold">{{ valid.promotionTitle }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-soft">Vence</dt>
+            <dd class="font-semibold">{{ formatDate(valid.expiresAt) }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-soft">Generado</dt>
+            <dd class="font-semibold">{{ formatMoment(valid.issuedAt) }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-soft">Estado</dt>
+            <dd class="font-semibold">{{ couponStatusLabel(valid.status) }}</dd>
+          </div>
+        </dl>
+
+        @if (valid.status === 'issued') {
+          <button
+            appButton
+            type="button"
+            variant="success"
+            class="relative h-[52px]!"
+            [disabled]="busy()"
+            (click)="redeem()"
+          >
+            Marcar como redimido
+          </button>
+          <p class="relative text-xs text-ink-soft">
+            Al marcarlo, el cupón no se puede volver a usar.
+          </p>
+        }
+      </section>
+    }
+  </div>
+
+  <!-- Canjes recientes (Mockup 29/30/39) -->
+  <aside class="flex flex-col">
+    <section class="rounded-card border border-line bg-surface p-4 md:p-5">
+      <h2 class="font-display text-xl font-bold">Canjes recientes</h2>
+      <ul>
+        @for (item of recent(); track item.code) {
+          <li
+            class="flex items-center justify-between gap-2.5 border-b border-line py-[11px] text-sm last:border-b-0"
+          >
+            <div>
+              <b class="block">{{ item.promotionTitle }}</b>
+              <div class="text-xs text-ink-soft">{{ formatMoment(item.at) }}</div>
+            </div>
+            <app-badge [tone]="item.status === 'redeemed' ? 'sea' : 'danger'">
+              {{ item.status === 'redeemed' ? 'Redimido' : item.status === 'expired' ? 'Vencido' : 'Anulado' }}
+            </app-badge>
+          </li>
+        } @empty {
+          <li class="py-3 text-sm text-ink-soft">Todavía no hay canjes.</li>
+        }
+      </ul>
+    </section>
+  </aside>
+</div>
+
+@if (scanning()) {
+  <app-qr-scanner (code)="onScan($event)" (close)="scanning.set(false)" />
+}

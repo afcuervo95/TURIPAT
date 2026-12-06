@@ -1,0 +1,32 @@
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Escanea el código QR del cupón"
+>
+  <div class="flex w-full max-w-md flex-col gap-3 rounded-card border border-line bg-surface p-5">
+    <div class="flex items-center justify-between gap-3">
+      <b class="font-display text-lg">Escanea el QR del cupón</b>
+      <button
+        type="button"
+        (click)="close.emit()"
+        aria-label="Cerrar escáner"
+        class="flex size-9 flex-none items-center justify-center rounded-full text-ink hover:bg-canvas"
+      >
+        <app-icon name="close" />
+      </button>
+    </div>
+
+    <div
+      #viewport
+      id="qr-scanner-viewport"
+      class="aspect-square w-full overflow-hidden rounded-xl bg-ink"
+    ></div>
+
+    @if (error(); as message) {
+      <app-notice kind="error">{{ message }}</app-notice>
+    } @else {
+      <p class="text-sm text-ink-soft">Apunta la cámara al QR que muestra el turista en su cupón.</p>
+    }
+  </div>
+</div>

@@ -1,0 +1,26 @@
+# Dependencias
+node_modules/
+
+# Compilación
+dist/
+build/
+.angular/
+
+# Entornos y secretos (nunca se suben)
+.env
+.env.local
+*.env
+
+# Media y datos locales
+back/media/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs y caches
+*.log
+npm-debug.log*
+coverage/

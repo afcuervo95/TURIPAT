@@ -1,0 +1,175 @@
+@switch (store.status()) {
+  @case ('ready') {
+    <div
+      class="relative flex min-h-0 w-full flex-1 flex-col md:flex-row"
+      [style.--panel-w]="panelWidth() + 'px'"
+    >
+      <!-- Mapa con la ruta (Mockup 08) · a pantalla completa desde md -->
+      <div class="relative h-[290px] flex-none md:h-full md:min-h-0 md:flex-1">
+        <!-- La ruta sigue el orden de las tarjetas (RF-07) -->
+        <app-route-map [stops]="stops()" />
+        <a
+          routerLink="/history"
+          aria-label="Volver a Mis rutas"
+          class="absolute left-5 top-[22px] flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface p-0 text-ink"
+        >
+          <app-icon name="back" />
+        </a>
+        <p
+          class="absolute right-5 top-[26px] rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft"
+        >
+          Mapa necesita internet
+        </p>
+      </div>
+
+      <!-- Arrastra el borde para agrandar el mapa o la lista de paradas (desktop) -->
+      <div
+        class="hidden w-2 flex-none cursor-col-resize touch-none items-center justify-center rounded-full transition-colors hover:bg-sea-soft/60 md:flex"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Cambiar el tamaño del panel de paradas"
+        tabindex="0"
+        [attr.aria-valuenow]="panelWidth()"
+        [attr.aria-valuemin]="320"
+        (pointerdown)="startResize($event)"
+        (pointermove)="resize($event)"
+        (pointerup)="endResize($event)"
+        (keydown)="resizeWithKeyboard($event)"
+      >
+        <span class="h-10 w-1 rounded-full bg-line" aria-hidden="true"></span>
+      </div>
+
+      <!-- Hoja del itinerario · en móvil se superpone al mapa; desde md, panel lateral -->
+      <section
+        class="-mt-[22px] flex min-h-0 flex-1 flex-col gap-2.5 rounded-t-sheet bg-canvas px-5 pb-4 pt-[28px] shadow-sheet md:mt-0 md:w-[var(--panel-w)] md:min-w-[320px] md:max-w-[60%] md:flex-none md:rounded-none md:border-l md:border-line md:pt-[18px] md:shadow-none"
+      >
+        <header class="flex items-end justify-between">
+          <div>
+            <h1 class="text-[22px] font-bold">{{ summary()?.title }}</h1>
+            <p class="text-[13px] text-ink-soft">{{ summaryLine() }}</p>
+          </div>
+          @if (summary()?.pendingCount) {
+            <p class="text-xs text-ink-soft">Desliza: {{ summary()?.pendingCount }} más</p>
+          }
+        </header>
+
+        @if (store.error(); as message) {
+          <app-notice kind="error">{{ message }}</app-notice>
+        } @else if (store.notice(); as message) {
+          <app-notice>{{ message }}</app-notice>
+        }
+
+        <!-- Paradas: arrastrar el asa cambia el orden; la ruta no se recalcula sola -->
+        <ol
+          class="-mx-1.5 flex min-h-0 flex-1 list-none flex-col gap-2 overflow-y-auto px-1.5 py-0.5"
+        >
+          @for (stop of stops(); track stop.id; let i = $index) {
+            <li
+              #stopItem
+              class="select-none rounded-btn"
+              [class.opacity-50]="dragIndex() === i"
+              [class.border-t-2]="overIndex() === i && dragIndex() !== null && dragIndex() !== i"
+              [class.border-brand]="overIndex() === i && dragIndex() !== null && dragIndex() !== i"
+            >
+              <app-stop-card
+                [stop]="stop"
+                [order]="i + 1"
+                (remove)="onRemove(stop, i)"
+                (grab)="startDrag(i)"
+                (move)="moveStop(i, $event)"
+                (choose)="select(stop)"
+              />
+            </li>
+          } @empty {
+            <li class="py-6 text-center text-sm text-ink-soft">
+              Esta ruta ya no tiene paradas.
+              <a routerLink="/plan" class="font-semibold text-brand-deep">Arma una nueva</a>.
+            </li>
+          }
+        </ol>
+
+        <p class="flex items-start gap-2 text-[13px] leading-[1.4] text-ink-soft">
+          <app-icon name="info" class="mt-px flex-none" />
+          @if (store.optimized()) {
+            Orden optimizado por distancia y horarios. Si lo cambias a mano, deja de estarlo.
+          } @else {
+            Arrastra para cambiar el orden. La ruta no se optimiza sola.
+          }
+        </p>
+
+        <div class="flex gap-2.5">
+          <button
+            type="button"
+            class="flex h-[46px] flex-1 items-center justify-center gap-2 rounded-btn border-[1.5px] border-brand bg-surface text-[15px] font-semibold text-brand-deep transition-transform hover:-translate-y-1 hover:shadow-lg disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0"
+            [disabled]="store.optimizing() || stops().length < 2"
+            [attr.aria-busy]="store.optimizing()"
+            (click)="optimize()"
+          >
+            <app-icon name="optimize" />
+            {{ store.optimizing() ? 'Optimizando…' : 'Optimizar ruta' }}
+          </button>
+          <button
+            type="button"
+            class="gradient-action flex h-[46px] flex-1 items-center justify-center gap-2 rounded-btn text-[15px] font-semibold text-white transition-transform hover:-translate-y-1 hover:shadow-lg disabled:opacity-60"
+            [disabled]="!store.target()"
+            [attr.aria-label]="'Cómo llegar a ' + (store.target()?.name ?? 'la parada')"
+            (click)="navigate()"
+          >
+            <app-icon name="navigate" />
+            Cómo llegar
+          </button>
+        </div>
+      </section>
+
+      <!-- T06 · Eliminar y reemplazar (Mockup 09) -->
+      @if (removal(); as pending) {
+        <app-replace-sheet
+          [notice]="pending.notice"
+          [suggestion]="pending.suggestion"
+          [message]="pending.message"
+          (accept)="acceptReplacement()"
+          (dismiss)="dismissSheet()"
+        />
+      }
+    </div>
+  }
+  @case ('error') {
+    <div class="mx-auto flex w-full max-w-md flex-col items-center gap-3 px-5 py-12 text-center">
+      <app-notice kind="error">{{ store.error() }}</app-notice>
+      <button
+        type="button"
+        class="gradient-action h-11 rounded-btn px-5 text-sm font-semibold text-white"
+        (click)="store.reload()"
+      >
+        Intentar de nuevo
+      </button>
+    </div>
+  }
+  @case ('empty') {
+    <div class="mx-auto flex w-full max-w-md flex-col items-center gap-3 px-5 py-12 text-center">
+      <app-icon name="route" size="40px" class="text-brand" />
+      <h1 class="text-[22px] font-bold">Aún no tienes una ruta abierta</h1>
+      @if (store.error(); as message) {
+        <p class="text-sm text-ink-soft">{{ message }}</p>
+      }
+      <p class="text-sm text-ink-soft">Arma una ruta nueva o abre una de las que guardaste.</p>
+      <div class="flex w-full gap-2.5">
+        <a
+          routerLink="/plan"
+          class="gradient-action flex h-11 flex-1 items-center justify-center rounded-btn text-sm font-semibold text-white"
+        >
+          Armar mi ruta
+        </a>
+        <a
+          routerLink="/history"
+          class="flex h-11 flex-1 items-center justify-center rounded-btn border-[1.5px] border-brand bg-surface text-sm font-semibold text-brand-deep"
+        >
+          Mis rutas
+        </a>
+      </div>
+    </div>
+  }
+  @default {
+    <p class="py-12 text-center text-sm text-ink-soft" role="status">Cargando tu ruta…</p>
+  }
+}

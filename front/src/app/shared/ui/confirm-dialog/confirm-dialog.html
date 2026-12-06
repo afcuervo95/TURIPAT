@@ -1,0 +1,48 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-sheet border border-line bg-surface p-0 text-ink shadow-[0_16px_40px_rgb(25_19_10/0.25)] backdrop:bg-ink/45 backdrop:backdrop-blur-[2px]"
+  [class.closing]="closing()"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="message() ? messageId : null"
+  (cancel)="cancel($event)"
+  (click)="onBackdropClick($event)"
+>
+  <div class="ala-strip h-1.5!"></div>
+
+  <div class="flex flex-col gap-5 px-6 pt-6 pb-6">
+    <div class="flex flex-col items-center gap-3 text-center">
+      <span
+        class="flex size-12 items-center justify-center rounded-full"
+        [class]="
+          tone() === 'danger' ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-deep'
+        "
+        aria-hidden="true"
+      >
+        <app-icon [name]="icon()" class="size-6" />
+      </span>
+      <div class="flex flex-col gap-1.5">
+        <h2 [id]="titleId" class="text-[22px] leading-[1.15] font-bold">{{ title() }}</h2>
+        @if (message()) {
+          <p [id]="messageId" class="text-[15px] leading-normal text-ink-soft">{{ message() }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-col-reverse gap-3 sm:flex-row">
+      <button type="button" appOutlineButton autofocus (click)="cancel()">
+        {{ cancelLabel() }}
+      </button>
+      @if (tone() === 'danger') {
+        <button
+          type="button"
+          class="inline-flex h-12 w-full items-center justify-center rounded-btn bg-danger px-5 text-base font-semibold text-white"
+          (click)="confirm()"
+        >
+          {{ confirmLabel() }}
+        </button>
+      } @else {
+        <button type="button" appActionButton (click)="confirm()">{{ confirmLabel() }}</button>
+      }
+    </div>
+  </div>
+</dialog>

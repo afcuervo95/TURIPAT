@@ -1,0 +1,40 @@
+<!-- Una ilustración por formato (guía de diseño): móvil < 768, tableta 768–1199, escritorio ≥ 1200.
+     En escritorio mide siempre 520×800 y va pegada abajo: si el panel es más alto, arriba queda el degradado. -->
+<picture class="contents" aria-hidden="true">
+  <source media="(min-width: 1200px)" srcset="illustrations/brand-panel-desktop.svg" />
+  <source media="(min-width: 768px)" srcset="illustrations/brand-panel-tablet.svg" />
+  <img
+    class="absolute inset-0 size-full object-cover object-bottom min-[1200px]:inset-auto min-[1200px]:bottom-0 min-[1200px]:left-0 min-[1200px]:h-[800px] min-[1200px]:w-[520px] min-[1200px]:max-w-none"
+    src="illustrations/brand-panel-mobile.svg"
+    alt=""
+    width="390"
+    height="280"
+  />
+</picture>
+
+<app-sun
+  class="top-[91px] right-[25px] size-[42px] text-canvas/55 md:hidden"
+  [radius]="13"
+  [ring]="21"
+/>
+<app-sun
+  class="top-10 right-[50px] hidden size-[60px] text-canvas/55 md:block"
+  [radius]="22"
+  [ring]="30"
+/>
+
+<div class="relative flex items-center gap-2.5">
+  <span class="flex size-9 items-center justify-center rounded-full bg-surface text-brand">
+    <app-icon name="pin" class="size-5" />
+  </span>
+  <span class="text-base leading-[normal] font-bold">Turismo Patrimonial · Comercios</span>
+</div>
+
+<div class="relative mt-5 flex flex-col gap-5 md:max-[1199px]:mt-9 min-[1200px]:mt-7">
+  <h1
+    class="max-w-44.5 text-2xl leading-[1.1] font-bold text-balance md:max-[1199px]:max-w-105 md:max-[1199px]:text-[34px] min-[1200px]:max-w-none min-[1200px]:text-[40px] min-[1200px]:leading-[1.08]"
+  >
+    Que te encuentren quienes caminan Pereira
+  </h1>
+  <app-benefit-list class="hidden min-[1200px]:block" />
+</div>

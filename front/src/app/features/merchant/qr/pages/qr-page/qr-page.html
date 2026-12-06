@@ -1,0 +1,65 @@
+<!-- `leading-[normal]`: el mockup M05 usa el interlineado natural de la fuente, no el 1,5 del body. -->
+<div class="flex flex-col gap-4 leading-[normal] md:gap-5" [attr.aria-busy]="store.loading()">
+  <header>
+    <h1
+      class="text-2xl leading-[normal] font-bold text-balance md:max-[1199px]:text-[28px] min-[1200px]:text-[32px]"
+    >
+      Código QR de tu local
+    </h1>
+    <p class="mt-1 text-sm leading-[1.45] text-ink-soft md:text-[15px]">
+      Único para tu negocio. Los turistas lo escanean para registrar su visita.
+    </p>
+  </header>
+
+  @if (store.error(); as error) {
+    <div class="flex flex-col items-start gap-3">
+      <app-notice kind="error">{{ error.message }}</app-notice>
+      @if (error.status === 404) {
+        <a appButton variant="secondary" size="sm" [block]="false" routerLink="/merchant/profile">
+          Ir a Mi negocio
+        </a>
+      } @else {
+        <button
+          appButton
+          variant="secondary"
+          size="sm"
+          [block]="false"
+          type="button"
+          (click)="store.load()"
+        >
+          Reintentar
+        </button>
+      }
+    </div>
+  }
+
+  @if (store.downloadError(); as error) {
+    <app-notice kind="error">{{ error.message }}</app-notice>
+  }
+
+  @if (store.place(); as place) {
+    <div class="grid gap-4 md:gap-5 min-[1200px]:grid-cols-[400px_1fr]">
+      <app-qr-card
+        [name]="place.name"
+        [shortCode]="place.shortCode"
+        [imageUrl]="store.previewUrl()"
+        [posterBusy]="store.downloadingPoster()"
+        (downloadPng)="store.downloadPng()"
+        (downloadPoster)="store.downloadPoster()"
+      />
+      <div class="flex flex-col gap-4">
+        <app-how-to-steps />
+        <app-poster-preview />
+      </div>
+    </div>
+  } @else if (store.loading()) {
+    <p class="sr-only" role="status">Cargando tu código QR…</p>
+    <div class="grid gap-4 md:gap-5 min-[1200px]:grid-cols-[400px_1fr]" aria-hidden="true">
+      <div class="h-103 animate-pulse rounded-card bg-line"></div>
+      <div class="flex flex-col gap-4">
+        <div class="h-72 animate-pulse rounded-card bg-line"></div>
+        <div class="h-40 animate-pulse rounded-card bg-line"></div>
+      </div>
+    </div>
+  }
+</div>

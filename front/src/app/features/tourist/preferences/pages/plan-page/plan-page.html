@@ -1,0 +1,158 @@
+<div class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-5 pb-6 pt-6 md:px-10">
+  @switch (store.step()) {
+    @case ('options') {
+      <app-page-header
+        [heading]="optionsHeading()"
+        [subtitle]="optionsSummary()"
+        (back)="store.edit()"
+        backLabel="Volver a editar el recorrido"
+      />
+
+      @if (store.error(); as message) {
+        <app-notice kind="error">{{ message }}</app-notice>
+      }
+
+      <section aria-label="Opciones de recorrido" class="grid gap-3 lg:grid-cols-2 lg:gap-5">
+        @for (option of store.options(); track option.key) {
+          <app-route-option-card
+            [option]="option"
+            [selected]="selectedKey() === option.key"
+            [disabled]="store.saving() !== null"
+            (choose)="selectedKey.set(option.key)"
+          />
+        }
+      </section>
+
+      <p class="flex gap-2 text-xs leading-relaxed text-ink-soft lg:text-sm">
+        <span aria-hidden="true" class="shrink-0">ⓘ</span>
+        <span>{{ fitNote() }} Puedes cambiar el orden y quitar paradas después.</span>
+      </p>
+
+      <app-action-bar>
+        <button
+          appButton
+          type="button"
+          [disabled]="store.saving() !== null"
+          [attr.aria-busy]="store.saving() !== null"
+          (click)="choose(selectedKey())"
+        >
+          {{ store.saving() ? 'Guardando…' : 'Elegir la opción ' + selectedKey() }}
+        </button>
+      </app-action-bar>
+    }
+    @case ('generating') {
+      <div
+        class="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center"
+        role="status"
+      >
+        <span
+          class="h-12 w-12 animate-spin rounded-full border-4 border-brand-soft border-t-brand"
+          aria-hidden="true"
+        ></span>
+        <h1 class="text-[22px] font-bold">Armando tus rutas…</h1>
+        <p class="text-sm text-ink-soft">
+          Buscamos lugares abiertos en tu horario y cercanos entre sí.
+        </p>
+        <button
+          type="button"
+          class="h-11 rounded-btn border-[1.5px] border-brand bg-surface px-5 text-sm font-semibold text-brand-deep"
+          (click)="store.cancel()"
+        >
+          Cancelar
+        </button>
+      </div>
+    }
+    @default {
+      <header class="flex flex-col gap-1">
+        <h1 class="text-[28px] font-bold">Tu recorrido</h1>
+        <p class="text-sm text-ink-soft">
+          Dinos cuánto tiempo tienes y qué te interesa. No necesitas cuenta.
+        </p>
+      </header>
+
+      <form [formRoot]="form" class="flex flex-col gap-5">
+        <fieldset class="flex flex-col gap-3">
+          <legend class="mb-2 text-base font-semibold">¿En qué horario?</legend>
+          <div class="grid grid-cols-2 gap-3">
+            <app-labeled-field label="Desde" fieldId="plan-start" [error]="startError()">
+              <input
+                id="plan-start"
+                type="time"
+                step="900"
+                appTextInput
+                [formField]="form.startTime"
+                [attr.aria-invalid]="startError() ? true : null"
+                [attr.aria-describedby]="startError() ? 'plan-start-error' : null"
+              />
+            </app-labeled-field>
+            <app-labeled-field
+              label="Hasta"
+              fieldId="plan-end"
+              [error]="endError()"
+              hint="Máximo 12 horas"
+            >
+              <input
+                id="plan-end"
+                type="time"
+                step="900"
+                appTextInput
+                [formField]="form.endTime"
+                [attr.aria-invalid]="endError() ? true : null"
+                [attr.aria-describedby]="endError() ? 'plan-end-error' : 'plan-end-hint'"
+              />
+            </app-labeled-field>
+          </div>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-2" aria-describedby="plan-interests-error">
+          <legend class="mb-2 text-base font-semibold">¿Qué te interesa?</legend>
+          @switch (store.categoriesStatus()) {
+            @case ('ready') {
+              <div class="flex flex-wrap gap-2">
+                @for (category of store.categories(); track category.id) {
+                  <button
+                    type="button"
+                    class="h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold transition-colors"
+                    [class.border-brand]="interests().has(category.id)"
+                    [class.bg-brand-soft]="interests().has(category.id)"
+                    [class.text-brand-deep]="interests().has(category.id)"
+                    [class.border-field]="!interests().has(category.id)"
+                    [class.bg-surface]="!interests().has(category.id)"
+                    [attr.aria-pressed]="interests().has(category.id)"
+                    (click)="toggle(category.id)"
+                  >
+                    {{ category.name }}
+                  </button>
+                } @empty {
+                  <p class="text-sm text-ink-soft">Todavía no hay intereses para elegir.</p>
+                }
+              </div>
+            }
+            @case ('error') {
+              <app-notice kind="error">No pudimos cargar los intereses.</app-notice>
+              <button
+                type="button"
+                class="h-11 self-start rounded-btn border-[1.5px] border-brand bg-surface px-5 text-sm font-semibold text-brand-deep"
+                (click)="store.loadCategories()"
+              >
+                Intentar de nuevo
+              </button>
+            }
+            @default {
+              <p class="text-sm text-ink-soft" role="status">Cargando intereses…</p>
+            }
+          }
+          @if (interestsError(); as message) {
+            <p id="plan-interests-error" class="text-sm text-danger" role="alert">{{ message }}</p>
+          }
+        </fieldset>
+
+        @if (store.error(); as message) {
+          <app-notice kind="error">{{ message }}</app-notice>
+        }
+
+        <button type="submit" appActionButton>Generar rutas</button>
+      </form>
+    }
+  }
+</div>

@@ -1,0 +1,45 @@
+<section
+  class="flex w-full max-w-md flex-col gap-5 rounded-card border border-line bg-surface p-6 shadow-sm md:p-8"
+  aria-labelledby="admin-login-title"
+>
+  <header class="flex flex-col gap-1">
+    <p class="text-xs font-bold uppercase tracking-[0.08em] text-ink-soft">TURIPAT</p>
+    <h1 id="admin-login-title" class="text-[28px] font-bold">Administración</h1>
+    <p class="text-sm text-ink-soft">Ingresa con tu cuenta de administrador.</p>
+  </header>
+
+  <form [formRoot]="form" class="flex flex-col gap-4">
+    <app-labeled-field label="Correo" fieldId="admin-email" [error]="emailError()">
+      <input
+        id="admin-email"
+        type="email"
+        inputmode="email"
+        autocomplete="username"
+        appTextInput
+        [formField]="form.email"
+        [attr.aria-invalid]="emailError() ? true : null"
+        [attr.aria-describedby]="emailError() ? 'admin-email-error' : null"
+      />
+    </app-labeled-field>
+
+    <app-labeled-field label="Contraseña" fieldId="admin-password" [error]="passwordError()">
+      <input
+        id="admin-password"
+        type="password"
+        autocomplete="current-password"
+        appTextInput
+        [formField]="form.password"
+        [attr.aria-invalid]="passwordError() ? true : null"
+        [attr.aria-describedby]="passwordError() ? 'admin-password-error' : null"
+      />
+    </app-labeled-field>
+
+    @if (error(); as message) {
+      <app-notice kind="error">{{ message }}</app-notice>
+    }
+
+    <button type="submit" appActionButton [disabled]="form().submitting()">
+      {{ form().submitting() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+  </form>
+</section>

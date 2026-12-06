@@ -1,0 +1,369 @@
+<!-- Encabezado (Mockup 44) -->
+<header>
+  <h1 class="text-2xl md:text-[32px]">Sitios patrimoniales</h1>
+  <p class="mt-1 text-[15px] leading-[1.45] text-ink-soft">
+    Da de alta, actualiza o despublica los sitios principales que usan las rutas.
+  </p>
+</header>
+
+@if (error(); as message) {
+  <app-notice kind="error">{{ message }}</app-notice>
+} @else if (notice(); as message) {
+  <app-notice>{{ message }}</app-notice>
+}
+
+<div class="grid grid-cols-1 gap-4 md:grid-cols-[380px_1fr] md:gap-5">
+  <!-- Buscador + lista de sitios -->
+  <section class="flex flex-col gap-2.5">
+    <div class="flex items-center gap-2">
+      <input
+        type="search"
+        placeholder="Buscar sitio…"
+        aria-label="Buscar sitio"
+        class="h-11 min-w-0 flex-1 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3 text-[15px]"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+      <button
+        type="button"
+        class="gradient-action flex h-11 flex-none items-center gap-2 rounded-btn px-3.5 text-[15px] font-semibold text-white"
+        (click)="newSite()"
+      >
+        <app-icon name="plus" />
+        Nuevo
+      </button>
+    </div>
+
+    @switch (status()) {
+      @case ('loading') {
+        <p class="py-6 text-center text-sm text-ink-soft" role="status">Cargando sitios…</p>
+      }
+      @case ('error') {
+        <div class="flex flex-col items-center gap-3 py-6">
+          <app-notice kind="error">No pudimos cargar los sitios.</app-notice>
+          <button
+            type="button"
+            class="gradient-action h-11 rounded-btn px-5 text-sm font-semibold text-white"
+            (click)="load()"
+          >
+            Intentar de nuevo
+          </button>
+        </div>
+      }
+      @default {
+        @for (site of filteredSites(); track site.id) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-3 text-left transition-transform hover:-translate-y-0.5 hover:shadow-lg"
+            [class.border-2]="draft()?.id === site.id"
+            [class.border-brand]="draft()?.id === site.id"
+            (click)="selectSite(site)"
+          >
+            @if (site.photos[0]; as photo) {
+              <img
+                [src]="photo.url"
+                alt=""
+                class="h-14 w-14 flex-none rounded-xl object-cover"
+                width="56"
+                height="56"
+              />
+            } @else {
+              <span
+                class="gradient-sea flex h-14 w-14 flex-none items-center justify-center rounded-xl text-white"
+                aria-hidden="true"
+              >
+                <app-icon name="pin" size="26px" />
+              </span>
+            }
+            <span class="min-w-0 flex-1">
+              <b class="block text-[15px] leading-[1.25]">{{ site.name }}</b>
+              <small class="mt-0.5 block text-xs text-ink-soft">
+                {{ categoriesOf(site) }} · {{ site.visitMinutes }} min
+              </small>
+            </span>
+            @if (site.published) {
+              <app-badge tone="sea">Publicado</app-badge>
+            } @else {
+              <app-badge tone="neutral">Borrador</app-badge>
+            }
+          </button>
+        } @empty {
+          <p class="py-6 text-center text-sm text-ink-soft">
+            Todavía no hay sitios. Crea el primero con «Nuevo».
+          </p>
+        }
+      }
+    }
+  </section>
+
+  <!-- Formulario «Editar sitio» -->
+  @if (draft(); as site) {
+    <section class="flex flex-col gap-3.5 rounded-card border border-line bg-surface p-4 md:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 class="text-xl">{{ site.id ? 'Editar sitio' : 'Nuevo sitio' }}</h2>
+        @if (site.published) {
+          <app-badge tone="sea">Publicado</app-badge>
+        } @else {
+          <app-badge tone="neutral">Borrador</app-badge>
+        }
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold">Nombre</span>
+        <input
+          type="text"
+          maxlength="160"
+          class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+          [value]="site.name"
+          (input)="updateField('name', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold">Descripción corta</span>
+        <input
+          type="text"
+          maxlength="160"
+          class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+          [value]="site.shortDescription"
+          (input)="updateField('shortDescription', $any($event.target).value)"
+        />
+      </label>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold">Categorías</span>
+        <div class="flex flex-wrap gap-2">
+          @for (category of siteCategories(); track category.id) {
+            <button
+              type="button"
+              class="flex h-10 items-center gap-1.5 rounded-full border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-sm font-medium text-ink"
+              [class.border-brand]="site.categoryIds.includes(category.id)"
+              [class.bg-brand-soft]="site.categoryIds.includes(category.id)"
+              [class.text-brand-deep]="site.categoryIds.includes(category.id)"
+              [class.font-bold]="site.categoryIds.includes(category.id)"
+              [attr.aria-pressed]="site.categoryIds.includes(category.id)"
+              (click)="toggleCategory(category.id)"
+            >
+              @if (site.categoryIds.includes(category.id)) {
+                <app-icon name="check" size="16px" />
+              }
+              {{ category.name }}
+            </button>
+          } @empty {
+            <p class="text-sm text-ink-soft">
+              Crea primero una categoría para sitios patrimoniales.
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-semibold">Tiempo de visita promedio</span>
+          <span class="relative block">
+            <input
+              type="number"
+              min="0"
+              max="600"
+              class="h-12 w-full rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 pr-14 text-base"
+              [value]="site.visitMinutes"
+              (input)="updateVisitMinutes($any($event.target).value)"
+            />
+            <span
+              class="pointer-events-none absolute top-[13px] right-3.5 text-[15px] text-ink-soft"
+              aria-hidden="true"
+              >min</span
+            >
+          </span>
+        </label>
+        <div class="flex flex-col gap-1.5">
+          <span class="text-sm font-semibold">Horario</span>
+          <div class="grid grid-cols-2 gap-2">
+            <input
+              type="time"
+              aria-label="Abre"
+              class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3 text-base"
+              [value]="site.opensAt"
+              (input)="updateField('opensAt', $any($event.target).value)"
+            />
+            <input
+              type="time"
+              aria-label="Cierra"
+              class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3 text-base"
+              [value]="site.closesAt"
+              (input)="updateField('closesAt', $any($event.target).value)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold">Días abiertos · {{ schedule(site) }}</span>
+        <div class="flex flex-wrap gap-1.5">
+          @for (item of weekdays; track item.day) {
+            <button
+              type="button"
+              class="h-11 w-11 rounded-full border-[1.5px] border-[#857b6e] bg-surface text-sm font-semibold"
+              [class.border-brand]="site.openDays.includes(item.day)"
+              [class.bg-brand-soft]="site.openDays.includes(item.day)"
+              [class.text-brand-deep]="site.openDays.includes(item.day)"
+              [attr.aria-pressed]="site.openDays.includes(item.day)"
+              [attr.aria-label]="'Abierto el ' + item.name"
+              (click)="toggleDay(item.day)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-[1.4fr_1fr]">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-semibold">Dirección</span>
+          <input
+            type="text"
+            class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+            [value]="site.addressLine"
+            (input)="updateField('addressLine', $any($event.target).value)"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-semibold">Ciudad</span>
+          <input
+            type="text"
+            class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+            [value]="site.city"
+            (input)="updateField('city', $any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3.5">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-semibold">Latitud</span>
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="4,8137"
+            class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+            [value]="site.lat"
+            (input)="updateField('lat', $any($event.target).value)"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-semibold">Longitud</span>
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="-75,6946"
+            class="h-12 rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 text-base"
+            [value]="site.lng"
+            (input)="updateField('lng', $any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold">Descripción para el turista</span>
+        <textarea
+          rows="3"
+          maxlength="5000"
+          class="h-24 resize-none rounded-field border-[1.5px] border-[#857b6e] bg-surface px-3.5 py-3 text-base leading-[1.5]"
+          [value]="site.description"
+          (input)="updateField('description', $any($event.target).value)"
+        ></textarea>
+      </label>
+
+      <!-- Fotos (se guardan en el servidor al subirlas) -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold">Fotos ({{ site.photos.length }}/8)</span>
+        @if (site.id) {
+          <div class="flex flex-wrap gap-2">
+            @for (photo of site.photos; track photo.url) {
+              <div class="relative">
+                <img
+                  [src]="photo.url"
+                  [alt]="'Foto de ' + site.name"
+                  class="h-20 w-20 rounded-xl object-cover"
+                  width="80"
+                  height="80"
+                />
+                <button
+                  type="button"
+                  class="absolute -top-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-danger"
+                  [attr.aria-label]="'Borrar foto ' + ($index + 1)"
+                  (click)="removePhoto(photo.url)"
+                >
+                  <app-icon name="close" size="16px" />
+                </button>
+              </div>
+            }
+            @if (site.photos.length < 8) {
+              <label
+                class="flex h-20 w-20 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-dashed border-[#857b6e] text-ink-soft"
+                [class.opacity-60]="uploading()"
+              >
+                <span class="sr-only">Subir foto</span>
+                <app-icon [name]="uploading() ? 'history' : 'plus'" size="24px" />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="sr-only"
+                  [disabled]="uploading()"
+                  (change)="uploadPhoto($event)"
+                />
+              </label>
+            }
+          </div>
+          <p class="text-[13px] text-ink-soft">JPEG, PNG o WEBP de hasta 5 MB.</p>
+        } @else {
+          <p class="text-[13px] text-ink-soft">Guarda el sitio para poder subir fotos.</p>
+        }
+      </div>
+
+      <!-- Aviso de despublicar -->
+      <div
+        class="flex items-start gap-2.5 rounded-xl bg-[#fff3d1] p-3.5 text-[13px] leading-[1.5] text-[#5c3d00]"
+      >
+        <app-icon name="info" class="mt-px flex-none text-[#8a5a00]" />
+        Si lo despublicas, deja de salir en las rutas sugeridas y en las búsquedas cercanas, pero
+        conserva sus check-ins y métricas.
+      </div>
+
+      @if (problems().length > 0) {
+        <ul class="list-disc pl-5 text-[13px] text-ink-soft" aria-label="Falta para guardar">
+          @for (problem of problems(); track problem) {
+            <li>{{ problem }}</li>
+          }
+        </ul>
+      }
+
+      <div class="flex flex-wrap justify-end gap-2.5">
+        @if (site.id) {
+          <button
+            type="button"
+            class="h-12 rounded-btn border-[1.5px] border-danger bg-surface px-[22px] text-base font-semibold text-danger"
+            (click)="remove()"
+          >
+            Eliminar
+          </button>
+          <button
+            type="button"
+            class="h-12 rounded-btn border-[1.5px] border-brand bg-surface px-[22px] text-base font-semibold text-brand-deep"
+            (click)="togglePublished()"
+          >
+            {{ site.published ? 'Despublicar' : 'Publicar' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="gradient-action h-12 rounded-btn px-[22px] text-base font-semibold text-white disabled:opacity-60"
+          [disabled]="problems().length > 0 || saving()"
+          (click)="save()"
+        >
+          {{ saving() ? 'Guardando…' : site.id ? 'Guardar cambios' : 'Crear sitio' }}
+        </button>
+      </div>
+    </section>
+  }
+</div>
